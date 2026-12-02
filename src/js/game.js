@@ -433,6 +433,7 @@
       '" target="_blank" rel="noopener noreferrer">github.com/seangly33</a></div>' +
       "</div>" +
       '<form class="msg-form" id="contact-form">' +
+      '<input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true" />' +
       '<div class="msg-row">' +
       '<input class="msg-input" name="name" type="text" placeholder="Your name" required maxlength="80" />' +
       '<input class="msg-input" name="email" type="email" placeholder="Email (optional)" maxlength="120" />' +
@@ -454,6 +455,7 @@
     worldLayer.innerHTML =
       heroHtml + signsHtml + glyphsHtml + shopsHtml + arsenalHtml + finalHtml;
 
+    var lastSubmitAt = 0;
     var contactForm = qs("#contact-form", worldLayer);
     if (contactForm) {
       contactForm.addEventListener("submit", function (e) {
@@ -461,10 +463,24 @@
         var statusEl = qs("#msg-status", contactForm);
         var submitBtn = qs('button[type="submit"]', contactForm);
         var fd = new FormData(contactForm);
+
+        // Anti-spam honeypot check
+        if (String(fd.get("_honey") || "").trim().length > 0) {
+          contactForm.reset();
+          return;
+        }
+        // Client-side 15-second rate-limit cooldown
+        var nowMs = Date.now();
+        if (nowMs - lastSubmitAt < 15000) {
+          if (statusEl) statusEl.textContent = "WAIT 15s BEFORE SENDING AGAIN";
+          return;
+        }
+        lastSubmitAt = nowMs;
+
         var payload = {
-          name: String(fd.get("name") || "").trim(),
-          email: String(fd.get("email") || "").trim() || "visitor@seangly.portfolio",
-          message: String(fd.get("message") || "").trim()
+          name: String(fd.get("name") || "").replace(/[<>]/g, "").trim(),
+          email: String(fd.get("email") || "").replace(/[<>]/g, "").trim() || "visitor@seangly.portfolio",
+          message: String(fd.get("message") || "").replace(/[<>]/g, "").trim()
         };
         if (statusEl) statusEl.textContent = "SENDING...";
         if (submitBtn) submitBtn.disabled = true;

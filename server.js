@@ -1,7 +1,7 @@
 /**
- * SEANGLY.EXE — Zero-Dependency Full-Stack Node.js Server
- * Serves static frontend assets + REST API (/api/health, /api/messages).
- * Run with: npm start  (or: node server.js)
+ * SEANGLY.EXE — Hardened Zero-Dependency Full-Stack Node.js Server
+ * Security: CSP, Security Headers, IP Rate Limiting, Dotfile/Traversal Blocking,
+ * Strict Input Sanitization, Payload Limits & Admin-Guarded Delete.
  */
 
 const http = require("http");
@@ -10,9 +10,24 @@ const path = require("path");
 
 const HOST = process.env.HOST || "127.0.0.1";
 const PORT = Number(process.env.PORT || 4173);
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, "data");
 const MESSAGES_FILE = path.join(DATA_DIR, "messages.json");
+
+const RATE_WINDOW_MS = 60 * 1000;
+const RATE_MAX_REQUESTS = 5;
+const rateBuckets = new Map();
+
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://formsubmit.co; base-uri 'self'; form-action 'self' https://formsubmit.co; frame-ancestors 'none'; object-src 'none';"
+};
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -35,8 +50,7 @@ function ensureDataFile() {
 function readMessages() {
   try {
     ensureDataFile();
-    const raw = fs.readFileSync(MESSAGES_FILE, "utf8");
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(fs.readFileSync(MESSAGES_FILE, "utf8"));
     return Array.isArray(parsed) ? parsed : [];
   } catch (_) {
     return [];
@@ -48,13 +62,41 @@ function writeMessages(list) {
   fs.writeFileSync(MESSAGES_FILE, JSON.stringify(list.slice(-50), null, 2) + "\n", "utf8");
 }
 
-function sendJson(res, status, payload) {
+function sanitizeText(str, maxLen) {
+  return String(str || "")
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/[<>]/g, "")
+    .trim()
+    .slice(0, maxLen);
+}
+
+function isValidEmail(email) {
+  if (!email) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
+function checkRateLimit(req) {
+  const ip =
+    (req.headers["x-forwarded-for"] || "").toString().split(",")[0].trim() ||
+    req.socket.remoteAddress ||
+    "unknown";
+  const now = Date.now();
+  const bucket = (rateBuckets.get(ip) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (bucket.length >= RATE_MAX_REQUESTS) {
+    rateBuckets.set(ip, bucket);
+    return false;
+  }
+  bucket.push(now);
+  rateBuckets.set(ip, bucket);
+  return true;
+}
+
+function sendJson(res, status, payload, extraHeaders) {
   res.writeHead(status, {
+    ...SECURITY_HEADERS,
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Accept",
-    "Cache-Control": "no-store"
+    "Cache-Control": "no-store",
+    ...(extraHeaders || {})
   });
   res.end(JSON.stringify(payload));
 }
@@ -75,33 +117,43 @@ function parseJsonBody(req, maxBytes) {
     req.on("end", () => {
       try {
         resolve(body ? JSON.parse(body) : {});
-      } catch (err) {
-        reject(new Error("Invalid JSON"));
+      } catch (_) {
+        reject(new Error("Invalid JSON body"));
       }
     });
     req.on("error", reject);
   });
 }
 
+function isForbiddenPath(relPath, fullPath) {
+  if (!fullPath.startsWith(ROOT + path.sep) && fullPath !== ROOT) return true;
+  const segments = relPath.split(/[\\/]/);
+  // Block hidden dotfiles (.git, .env, .vercel) and server/private directories
+  if (segments.some((s) => s.startsWith("."))) return true;
+  if (relPath.startsWith("data/") || relPath.startsWith("api/")) return true;
+  if (relPath === "server.js" || relPath === "package.json" || relPath === "package-lock.json") return true;
+  return false;
+}
+
 function serveStatic(req, res, pathname) {
   const relPath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const fullPath = path.resolve(ROOT, relPath);
 
-  // Prevent directory traversal outside project root or exposing data/server files
-  if (!fullPath.startsWith(ROOT) || relPath.startsWith("data/") || relPath === "server.js") {
-    res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+  if (isForbiddenPath(relPath, fullPath)) {
+    res.writeHead(403, { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8" });
     res.end("Forbidden");
     return;
   }
 
   fs.stat(fullPath, (err, stat) => {
     if (err || !stat.isFile()) {
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      res.writeHead(404, { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8" });
       res.end("Not Found");
       return;
     }
     const ext = path.extname(fullPath).toLowerCase();
     res.writeHead(200, {
+      ...SECURITY_HEADERS,
       "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
       "Cache-Control": "no-cache"
     });
@@ -113,23 +165,66 @@ const server = http.createServer(async (req, res) => {
   const urlObj = new URL(req.url || "/", `http://${HOST}:${PORT}`);
   const pathname = decodeURIComponent(urlObj.pathname);
 
-  if (req.method === "OPTIONS" && pathname.startsWith("/api/")) {
-    return sendJson(res, 200, { ok: true });
-  }
-
   if (pathname === "/api/health" && req.method === "GET") {
     return sendJson(res, 200, {
       ok: true,
       service: "seangly-portfolio",
+      security: "hardened",
       uptimeSeconds: Math.round(process.uptime())
     });
   }
 
   if (pathname === "/api/messages" && req.method === "GET") {
-    return sendJson(res, 200, { ok: true, messages: readMessages() });
+    return sendJson(res, 200, { ok: true, count: readMessages().length, messages: readMessages() });
+  }
+
+  if (pathname === "/api/messages" && req.method === "POST") {
+    if (!checkRateLimit(req)) {
+      return sendJson(
+        res,
+        429,
+        { ok: false, error: "Too many messages. Please wait a minute." },
+        { "Retry-After": "60" }
+      );
+    }
+
+    const ct = String(req.headers["content-type"] || "");
+    if (!ct.includes("application/json")) {
+      return sendJson(res, 415, { ok: false, error: "Content-Type must be application/json." });
+    }
+
+    try {
+      const data = await parseJsonBody(req, 8192);
+      // Silently ignore bot honeypot submissions
+      if (data._honey && String(data._honey).trim().length > 0) {
+        return sendJson(res, 200, { ok: true, ignored: true });
+      }
+      const name = sanitizeText(data.name, 80);
+      const email = sanitizeText(data.email, 120);
+      const message = sanitizeText(data.message, 500);
+
+      if (!name || !message) {
+        return sendJson(res, 400, { ok: false, error: "Name and message are required." });
+      }
+      if (!isValidEmail(email)) {
+        return sendJson(res, 400, { ok: false, error: "Invalid email format." });
+      }
+
+      const list = readMessages();
+      const entry = { id: Date.now().toString(36), name, email, message, createdAt: new Date().toISOString() };
+      list.push(entry);
+      writeMessages(list);
+      return sendJson(res, 201, { ok: true, entry });
+    } catch (err) {
+      return sendJson(res, 400, { ok: false, error: err.message });
+    }
   }
 
   if (pathname.startsWith("/api/messages/") && req.method === "DELETE") {
+    const provided = String(req.headers["x-admin-token"] || "");
+    if (!ADMIN_TOKEN || provided !== ADMIN_TOKEN) {
+      return sendJson(res, 401, { ok: false, error: "Unauthorized. Set ADMIN_TOKEN to delete messages." });
+    }
     const id = pathname.slice("/api/messages/".length).trim();
     const list = readMessages();
     const next = list.filter((m) => m.id !== id);
@@ -140,35 +235,10 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true, deletedId: id });
   }
 
-  if (pathname === "/api/messages" && req.method === "POST") {
-    try {
-      const data = await parseJsonBody(req, 8192);
-      const name = String(data.name || "").trim().slice(0, 80);
-      const email = String(data.email || "").trim().slice(0, 120);
-      const message = String(data.message || "").trim().slice(0, 500);
-      if (!name || !message) {
-        return sendJson(res, 400, { ok: false, error: "Name and message are required." });
-      }
-      const list = readMessages();
-      const entry = {
-        id: Date.now().toString(36),
-        name,
-        email,
-        message,
-        createdAt: new Date().toISOString()
-      };
-      list.push(entry);
-      writeMessages(list);
-      return sendJson(res, 201, { ok: true, entry });
-    } catch (err) {
-      return sendJson(res, 400, { ok: false, error: err.message });
-    }
-  }
-
   serveStatic(req, res, pathname);
 });
 
 ensureDataFile();
 server.listen(PORT, HOST, () => {
-  console.log(`SEANGLY.EXE full-stack portfolio running at http://${HOST}:${PORT}`);
+  console.log(`SEANGLY.EXE hardened server running at http://${HOST}:${PORT}`);
 });
