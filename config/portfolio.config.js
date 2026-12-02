@@ -33,6 +33,7 @@
       location: "Phnom Penh, Cambodia",
       portrait: "assets/seangly-portrait.jpg",
       email: "seangly.soy13@gmail.com",
+      contactEndpoint: "https://formsubmit.co/ajax/seangly.soy13@gmail.com",
       phones: ["0888937379", "081813484"],
       github: "https://github.com/seangly33"
     },

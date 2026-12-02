@@ -51,6 +51,9 @@ function writeMessages(list) {
 function sendJson(res, status, payload) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Accept",
     "Cache-Control": "no-store"
   });
   res.end(JSON.stringify(payload));
@@ -110,6 +113,10 @@ const server = http.createServer(async (req, res) => {
   const urlObj = new URL(req.url || "/", `http://${HOST}:${PORT}`);
   const pathname = decodeURIComponent(urlObj.pathname);
 
+  if (req.method === "OPTIONS" && pathname.startsWith("/api/")) {
+    return sendJson(res, 200, { ok: true });
+  }
+
   if (pathname === "/api/health" && req.method === "GET") {
     return sendJson(res, 200, {
       ok: true,
@@ -120,6 +127,17 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === "/api/messages" && req.method === "GET") {
     return sendJson(res, 200, { ok: true, messages: readMessages() });
+  }
+
+  if (pathname.startsWith("/api/messages/") && req.method === "DELETE") {
+    const id = pathname.slice("/api/messages/".length).trim();
+    const list = readMessages();
+    const next = list.filter((m) => m.id !== id);
+    if (next.length === list.length) {
+      return sendJson(res, 404, { ok: false, error: "Message not found." });
+    }
+    writeMessages(next);
+    return sendJson(res, 200, { ok: true, deletedId: id });
   }
 
   if (pathname === "/api/messages" && req.method === "POST") {

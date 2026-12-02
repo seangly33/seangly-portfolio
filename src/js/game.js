@@ -459,31 +459,63 @@
       contactForm.addEventListener("submit", function (e) {
         e.preventDefault();
         var statusEl = qs("#msg-status", contactForm);
+        var submitBtn = qs('button[type="submit"]', contactForm);
         var fd = new FormData(contactForm);
         var payload = {
           name: String(fd.get("name") || "").trim(),
-          email: String(fd.get("email") || "").trim(),
+          email: String(fd.get("email") || "").trim() || "visitor@seangly.portfolio",
           message: String(fd.get("message") || "").trim()
         };
         if (statusEl) statusEl.textContent = "SENDING...";
-        fetch("/api/messages", {
+        if (submitBtn) submitBtn.disabled = true;
+
+        var isLocal =
+          window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+        var endpoint = isLocal
+          ? "/api/messages"
+          : p.contactEndpoint || "https://formsubmit.co/ajax/" + p.email;
+        var bodyData = isLocal
+          ? payload
+          : {
+              name: payload.name,
+              email: payload.email,
+              message: payload.message,
+              _subject: "New Portfolio Message from " + payload.name,
+              _captcha: "false",
+              _template: "table"
+            };
+
+        fetch(endpoint, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify(bodyData)
         })
-          .then(function (r) { return r.json(); })
+          .then(function (r) {
+            return r.json().catch(function () { return { ok: r.ok }; });
+          })
           .then(function (res) {
-            if (res && res.ok) {
-              if (statusEl) statusEl.textContent = "SENT! SAVED ON SERVER ✓";
+            var ok = Boolean(res && (res.ok || res.success === "true" || res.success === true));
+            if (ok) {
+              if (statusEl) {
+                statusEl.textContent = isLocal
+                  ? "SENT! SAVED ON SERVER ✓"
+                  : "SENT TO SEANGLY'S GMAIL ✓";
+              }
               contactForm.reset();
               if (window.SeanglySFX) window.SeanglySFX.coin();
               showToast("MESSAGE SENT TO SEANGLY!");
             } else {
-              if (statusEl) statusEl.textContent = (res && res.error) || "FAILED TO SEND";
+              if (statusEl) statusEl.textContent = (res && res.message) || "TRY EMAIL BUTTON";
             }
           })
           .catch(function () {
-            if (statusEl) statusEl.textContent = "USE EMAIL BUTTON (OFFLINE)";
+            if (statusEl) statusEl.textContent = "NETWORK ERROR — USE EMAIL";
+          })
+          .finally(function () {
+            if (submitBtn) submitBtn.disabled = false;
           });
       });
     }
