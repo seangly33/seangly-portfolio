@@ -1,0 +1,109 @@
+<svg width="1200" height="750" viewBox="0 0 1200 750" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="sysBg" cx="50%" cy="48%" r="72%">
+      <stop offset="0%" stop-color="#0E182E"/>
+      <stop offset="60%" stop-color="#060A15"/>
+      <stop offset="100%" stop-color="#03050A"/>
+    </radialGradient>
+    <radialGradient id="sysGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="#6366F1" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dieBody" x1="370" y1="150" x2="830" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="50%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#090D18"/>
+    </linearGradient>
+    <linearGradient id="dieRim" x1="360" y1="140" x2="840" y2="610" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78"/>
+      <stop offset="45%" stop-color="#94A3B8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="coreBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="coreIndigo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0.20"/>
+    </linearGradient>
+    <filter id="sysBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="40"/>
+    </filter>
+    <filter id="dieShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="26" stdDeviation="24" flood-color="#000000" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="750" fill="url(#sysBg)"/>
+  <circle cx="600" cy="375" r="300" fill="url(#sysGlow)" filter="url(#sysBlur)"/>
+
+  <!-- Radiating Optical Circuit Traces -->
+  <g stroke="rgba(56,189,248,0.34)" stroke-width="2" stroke-linecap="round">
+    <path d="M365 250 H235 L195 210"/>
+    <path d="M365 310 H195"/>
+    <path d="M365 375 H165"/>
+    <path d="M365 440 H195"/>
+    <path d="M365 500 H235 L195 540"/>
+
+    <path d="M835 250 H965 L1005 210"/>
+    <path d="M835 310 H1005"/>
+    <path d="M835 375 H1035"/>
+    <path d="M835 440 H1005"/>
+    <path d="M835 500 H965 L1005 540"/>
+
+    <path d="M480 140 V78"/>
+    <path d="M600 140 V60"/>
+    <path d="M720 140 V78"/>
+    <path d="M480 610 V672"/>
+    <path d="M600 610 V690"/>
+    <path d="M720 610 V672"/>
+  </g>
+
+  <!-- Circuit Terminal Nodes -->
+  <g fill="#38BDF8">
+    <circle cx="195" cy="210" r="4"/>
+    <circle cx="165" cy="375" r="4"/>
+    <circle cx="195" cy="540" r="4"/>
+    <circle cx="1005" cy="210" r="4"/>
+    <circle cx="1035" cy="375" r="4"/>
+    <circle cx="1005" cy="540" r="4"/>
+    <circle cx="600" cy="60" r="4"/>
+    <circle cx="600" cy="690" r="4"/>
+  </g>
+
+  <!-- Machined Obsidian Titanium Processor Die -->
+  <g filter="url(#dieShadow)">
+    <rect x="365" y="140" width="470" height="470" rx="44" fill="url(#dieBody)" stroke="url(#dieRim)" stroke-width="2.5"/>
+    <rect x="392" y="167" width="416" height="416" rx="30" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+
+    <!-- Symmetric Translucent Sapphire Compute Cores -->
+    <rect x="418" y="193" width="172" height="172" rx="22" fill="url(#coreBlue)" stroke="rgba(186,230,253,0.45)" stroke-width="1.4"/>
+    <rect x="610" y="193" width="172" height="172" rx="22" fill="url(#coreIndigo)" stroke="rgba(199,210,254,0.42)" stroke-width="1.4"/>
+    <rect x="418" y="385" width="172" height="172" rx="22" fill="url(#coreIndigo)" stroke="rgba(199,210,254,0.42)" stroke-width="1.4"/>
+    <rect x="610" y="385" width="172" height="172" rx="22" fill="url(#coreBlue)" stroke="rgba(186,230,253,0.45)" stroke-width="1.4"/>
+
+    <!-- Micro Logic Sub-Matrices -->
+    <g fill="rgba(255,255,255,0.16)">
+      <rect x="442" y="218" width="56" height="56" rx="10"/>
+      <rect x="510" y="218" width="56" height="56" rx="10"/>
+      <rect x="442" y="286" width="124" height="54" rx="10"/>
+
+      <rect x="634" y="410" width="124" height="54" rx="10"/>
+      <rect x="634" y="476" width="56" height="56" rx="10"/>
+      <rect x="702" y="476" width="56" height="56" rx="10"/>
+    </g>
+
+    <!-- Sine & Cubic Wave Precision Graph inside Top-Right & Bottom-Left Cores -->
+    <path d="M626 280 C 655 215, 685 215, 706 280 C 727 345, 750 345, 768 280"
+          fill="none" stroke="#E0F2FE" stroke-width="3" stroke-linecap="round"/>
+    <path d="M434 490 C 464 490, 476 420, 504 420 C 532 420, 544 520, 574 452"
+          fill="none" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Central Crystal Bridge -->
+    <rect x="562" y="337" width="76" height="76" rx="20" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.75)" stroke-width="1.8"/>
+    <circle cx="600" cy="375" r="14" fill="#38BDF8"/>
+    <circle cx="595" cy="370" r="5" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <rect width="16" height="16" fill="#0b0b26"/>
+  <rect x="0" y="0" width="16" height="1" fill="#39ff88"/>
+  <rect x="0" y="15" width="16" height="1" fill="#39ff88"/>
+  <rect x="0" y="0" width="1" height="16" fill="#39ff88"/>
+  <rect x="15" y="0" width="1" height="16" fill="#39ff88"/>
+  <!-- Drop shadow -->
+  <path d="M5 4h7v2H7v2h5v5H4v-2h6V9H5z" fill="#0b0812" transform="translate(1,1)"/>
+  <!-- Pixel S -->
+  <path d="M4 3h8v2H6v2h6v5H4v-2h6V8H4z" fill="#39ff88"/>
+  <!-- Gold cursor dot -->
+  <rect x="11" y="12" width="2" height="2" fill="#ffc23d"/>
+</svg>

@@ -1,0 +1,106 @@
+<svg width="1200" height="750" viewBox="0 0 1200 750" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="visBg" cx="50%" cy="46%" r="72%">
+      <stop offset="0%" stop-color="#0D1F38"/>
+      <stop offset="60%" stop-color="#060B17"/>
+      <stop offset="100%" stop-color="#03050A"/>
+    </radialGradient>
+    <radialGradient id="visCyanGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.48"/>
+      <stop offset="55%" stop-color="#0A84FF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cupGlass" x1="520" y1="230" x2="680" y2="545" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="cupRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="lensRim" x1="360" y1="135" x2="840" y2="615" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#38BDF8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.7"/>
+    </linearGradient>
+    <filter id="visBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="38"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="750" fill="url(#visBg)"/>
+  <circle cx="600" cy="375" r="290" fill="url(#visCyanGlow)" filter="url(#visBlur)"/>
+
+  <!-- Ray-Casting Calibration Grid -->
+  <g stroke="rgba(56,189,248,0.16)" stroke-width="1">
+    <line x1="600" y1="45" x2="600" y2="705"/>
+    <line x1="180" y1="375" x2="1020" y2="375"/>
+    <line x1="330" y1="105" x2="870" y2="645" stroke-dasharray="5 9"/>
+    <line x1="870" y1="105" x2="330" y2="645" stroke-dasharray="5 9"/>
+  </g>
+
+  <!-- Corner Calibration Reticles -->
+  <g stroke="rgba(186,230,253,0.45)" stroke-width="2" stroke-linecap="round">
+    <path d="M230 155 V125 H260"/>
+    <path d="M970 155 V125 H940"/>
+    <path d="M230 595 V625 H260"/>
+    <path d="M970 595 V625 H940"/>
+  </g>
+
+  <!-- Concentric Contour Scan Rings -->
+  <circle cx="600" cy="375" r="265" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.2" stroke-dasharray="8 8"/>
+  <circle cx="600" cy="375" r="222" fill="rgba(56,189,248,0.04)" stroke="url(#lensRim)" stroke-width="2"/>
+  <circle cx="600" cy="375" r="186" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+
+  <!-- Radial Ray-Cast Boundary Vectors -->
+  <g stroke="#38BDF8" stroke-width="1.4" opacity="0.65">
+    <line x1="378" y1="375" x2="490" y2="375"/>
+    <line x1="710" y1="375" x2="822" y2="375"/>
+    <line x1="422" y1="255" x2="504" y2="305"/>
+    <line x1="778" y1="255" x2="696" y2="305"/>
+    <line x1="438" y1="495" x2="518" y2="455"/>
+    <line x1="762" y1="495" x2="682" y2="455"/>
+  </g>
+
+  <!-- Target Silhouette: Isolated Iced Drink Cup -->
+  <g>
+    <!-- Straw -->
+    <path d="M622 178 L604 260" stroke="#BAE6FD" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+    <!-- Dome Lid -->
+    <path d="M518 272 C 518 220, 682 220, 682 272 Z" fill="rgba(255,255,255,0.18)" stroke="url(#cupRim)" stroke-width="1.8"/>
+    <!-- Tapered Cup Body -->
+    <path d="M512 274 H688 L660 532 C 658 545, 646 554, 632 554 H568 C 554 554, 542 545, 540 532 Z"
+          fill="url(#cupGlass)" stroke="url(#cupRim)" stroke-width="2.2"/>
+    <!-- Liquid Layer & Ice Refraction -->
+    <path d="M524 345 H676 L656 525 C 654 535, 644 542, 632 542 H568 C 556 542, 546 535, 544 525 Z"
+          fill="rgba(56,189,248,0.24)"/>
+    <rect x="556" y="366" width="38" height="38" rx="9" transform="rotate(14 575 385)" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+    <rect x="606" y="392" width="34" height="34" rx="8" transform="rotate(-12 623 409)" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+    <!-- Specular Vertical Highlight -->
+    <path d="M534 295 L554 515" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+  </g>
+
+  <!-- Vector Perimeter Nodes -->
+  <g fill="#E0F2FE" stroke="#0A84FF" stroke-width="2">
+    <circle cx="512" cy="274" r="5"/>
+    <circle cx="688" cy="274" r="5"/>
+    <circle cx="540" cy="532" r="5"/>
+    <circle cx="660" cy="532" r="5"/>
+    <circle cx="600" cy="233" r="5"/>
+  </g>
+
+  <!-- Side Telemetry Glass Chips (Pure Geometric) -->
+  <g>
+    <rect x="148" y="250" width="144" height="84" rx="18" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+    <rect x="168" y="274" width="70" height="8" rx="4" fill="#38BDF8"/>
+    <rect x="168" y="292" width="104" height="8" rx="4" fill="rgba(255,255,255,0.35)"/>
+    <rect x="168" y="310" width="82" height="6" rx="3" fill="rgba(129,140,248,0.65)"/>
+
+    <rect x="908" y="416" width="144" height="84" rx="18" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+    <rect x="928" y="440" width="52" height="8" rx="4" fill="#34D399"/>
+    <rect x="928" y="458" width="98" height="8" rx="4" fill="rgba(255,255,255,0.35)"/>
+    <rect x="928" y="476" width="76" height="6" rx="3" fill="rgba(56,189,248,0.75)"/>
+  </g>
+</svg>

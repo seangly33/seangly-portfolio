@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f6feb" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <title>Soy Seangly (សយ ស៊ាងលី) · SEANGLY.EXE · ITC Software Engineering</title>
+  <meta
+    name="description"
+    content="Soy Seangly (Age 19, born 30 August 2007 in Kampong Kdei 2 Village, Siem Reap). From Hun Sen Komru, Kampong Kdei High School, 10 Jan 1979 &amp; ACE, and AIS Toul Kork (2025) to Computer Science &amp; Software Engineering at ITC."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Kantumruy+Pro:wght@600&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="src/css/game.css" />
+</head>
+<body>
+  <!-- Boot Overlay (Soy Seangly in FC Barcelona Blaugrana Jersey) -->
+  <div id="boot" role="progressbar" aria-label="Loading SEANGLY.EXE" aria-valuemin="0" aria-valuemax="100">
+    <div class="boot-inner">
+      <div class="boot-eyebrow">PLAYER 1 · SEANGLY.EXE · BLAUGRANA EDITION</div>
+      <div class="boot-logo">SEANGLY<span>.EXE</span></div>
+      <svg class="boot-hero" viewBox="0 0 22 34" width="88" height="136" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="6" y="1" width="10" height="2" fill="#14101c"/>
+        <rect x="5" y="3" width="12" height="3" fill="#1d1829"/>
+        <rect x="5" y="6" width="2" height="3" fill="#1d1829"/>
+        <rect x="15" y="6" width="2" height="3" fill="#1d1829"/>
+        <rect x="6" y="6" width="10" height="7" fill="#d79c77"/>
+        <rect x="8" y="8" width="2" height="2" fill="#14101c"/>
+        <rect x="12" y="8" width="2" height="2" fill="#14101c"/>
+        <rect x="10" y="11" width="3" height="1" fill="#a36547"/>
+        <!-- FC Barcelona Blaugrana Jersey -->
+        <rect x="5" y="14" width="12" height="10" fill="#004d98"/>
+        <rect x="7" y="14" width="3" height="10" fill="#a50044"/>
+        <rect x="12" y="14" width="3" height="10" fill="#a50044"/>
+        <rect x="13" y="15" width="2" height="2" fill="#fbbf24"/>
+        <rect x="9" y="18" width="4" height="3" fill="#fbbf24"/>
+        <rect x="3" y="14" width="2" height="4" fill="#a50044"/>
+        <rect x="17" y="14" width="2" height="4" fill="#004d98"/>
+        <rect x="3" y="18" width="2" height="5" fill="#d79c77"/>
+        <rect x="17" y="18" width="2" height="5" fill="#d79c77"/>
+        <!-- Navy Shorts & Sneakers -->
+        <rect x="6" y="24" width="4" height="4" fill="#0b193d"/>
+        <rect x="12" y="24" width="4" height="4" fill="#0b193d"/>
+        <rect x="6" y="28" width="4" height="3" fill="#d79c77"/>
+        <rect x="12" y="28" width="4" height="3" fill="#d79c77"/>
+        <rect x="6" y="31" width="5" height="2" fill="#f8fafc"/>
+        <rect x="12" y="31" width="5" height="2" fill="#f8fafc"/>
+      </svg>
+      <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div></div>
+      <div class="boot-status"><span class="blink" id="boot-state">LOADING</span><span id="boot-pct">0%</span></div>
+      <div class="boot-tip">scroll to ride · space or click to jump</div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Pixel Game Stage -->
+  <div id="root">
+    <div id="stage">
+      <canvas class="layer" id="canvas-back"></canvas>
+      <div id="world-layer"></div>
+
+      <!-- Prompt at Start -->
+      <div class="hero-prompt" id="hero-prompt">
+        <span class="device-mouse"><i></i></span>
+        <div>
+          <div class="prompt-title">SCROLL TO RIDE CAMBODIA DAY LIFE</div>
+          <div class="prompt-sub">wheel · trackpad · swipe · space/click to jump</div>
+        </div>
+      </div>
+
+      <!-- Fixed Game HUD -->
+      <div class="ui">
+        <div class="hud show" id="hud">
+          <div class="chapter-card" id="chapter-card">
+            <div class="cc-top-row">
+              <div class="cc-level" id="cc-level">AGE 1-2 · SUNRISE · DAWN</div>
+              <div class="age-badge" id="age-badge">AGE 1-2 · BABY</div>
+            </div>
+            <div class="cc-title" id="cc-title">SEANGLY.EXE · DAWN OF A DREAMER</div>
+          </div>
+
+          <div class="hud-right">
+            <div class="level-nodes" id="level-nodes" aria-label="Jump to level"></div>
+            <div class="hud-panel">
+              <div class="hud-avatar">
+                <img src="assets/seangly-portrait.jpg" data-portrait-cutout alt="Soy Seangly" />
+              </div>
+              <div class="hearts" aria-hidden="true">
+                <svg class="heart" viewBox="0 0 9 8" shape-rendering="crispEdges"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z" fill="#ff5a5a"/></svg>
+                <svg class="heart" viewBox="0 0 9 8" shape-rendering="crispEdges"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z" fill="#ff5a5a"/></svg>
+                <svg class="heart" viewBox="0 0 9 8" shape-rendering="crispEdges"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z" fill="#ff5a5a"/></svg>
+              </div>
+              <div class="latte-meter" id="latte-meter" title="Iced Latte Energy — Grab latte cups on the road &amp; dodge accidents!">
+                <svg class="latte-cup" viewBox="0 0 10 12" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="6" y="0" width="1" height="3" fill="#39ff88"/>
+                  <rect x="2" y="2" width="6" height="2" fill="#f8fafc"/>
+                  <rect x="2" y="4" width="6" height="3" fill="#fef3c7"/>
+                  <rect x="3" y="7" width="4" height="5" fill="#92400e"/>
+                  <rect x="4" y="4" width="2" height="2" fill="#bae6fd"/>
+                </svg>
+                <div class="latte-track"><div class="latte-fill" id="latte-fill" style="width:65%;"></div></div>
+                <span class="latte-pct" id="latte-pct">65%</span>
+              </div>
+              <button type="button" class="toggle skills-btn" id="btn-skills" title="View Skills &amp; Shipped Engineering Work">SKILLS</button>
+              <button type="button" class="toggle on" id="btn-vibe" aria-pressed="true" title="Cycle Auto Sunrise-to-Night / Day / Night">AUTO SKY</button>
+              <button type="button" class="toggle" id="btn-sfx" aria-pressed="false">SFX: OFF</button>
+            </div>
+          </div>
+
+          <!-- High-Contrast Speech Bubble -->
+          <div class="bubble" id="story-bubble" aria-live="polite">
+            <div class="bubble-tags">
+              <span id="bubble-era">CAMBODIA</span>
+              <span id="bubble-mood"></span>
+            </div>
+            <p id="bubble-text"></p>
+          </div>
+
+          <div class="mobile-controls" aria-label="Touch driving controls">
+            <button type="button" class="m-btn" id="btn-drive-left" aria-label="Move Left">◀</button>
+            <button type="button" class="m-btn jump" id="btn-drive-jump" aria-label="Jump">JUMP</button>
+            <button type="button" class="m-btn" id="btn-drive-right" aria-label="Move Right">▶</button>
+          </div>
+
+          <button type="button" class="skip-btn" id="btn-skip-end">SKIP TO END ▶▶</button>
+
+          <!-- Bottom Scroll Progress Bar -->
+          <div class="progress">
+            <div class="bar"><div class="fill" id="scroll-fill"></div></div>
+            <div class="pct-label" id="scroll-pct">SCROLL 0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <!-- Case Study Modal -->
+      <div class="case-modal" id="case-modal" role="dialog" aria-modal="true" aria-labelledby="case-title">
+        <div class="case-box">
+          <div class="case-head">
+            <div>
+              <div id="case-sub" style="font-family:var(--pixel);font-size:9px;color:var(--amber);"></div>
+              <h3 class="case-title" id="case-title"></h3>
+            </div>
+            <button type="button" class="case-close" id="case-close">X CLOSE</button>
+          </div>
+          <div class="case-body">
+            <div class="case-tabs">
+              <button type="button" class="case-tab active" data-tab="overview">OVERVIEW</button>
+              <button type="button" class="case-tab" data-tab="architecture">ARCHITECTURE</button>
+              <button type="button" class="case-tab" data-tab="engineering">ENGINEERING</button>
+            </div>
+            <div id="case-content" style="display:flex;flex-direction:column;gap:12px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recruiter Skills & Work Showcase Modal -->
+      <div class="case-modal" id="skills-modal" role="dialog" aria-modal="true" aria-labelledby="skills-modal-title">
+        <div class="case-box skills-box">
+          <div class="case-head">
+            <div>
+              <div style="font-family:var(--pixel);font-size:9px;color:var(--amber);">SOFTWARE ENGINEERING · AT ITC</div>
+              <h3 class="case-title" id="skills-modal-title">SOY SEANGLY · SKILLS &amp; SHIPPED WORK</h3>
+            </div>
+            <button type="button" class="case-close" id="skills-close">X CLOSE</button>
+          </div>
+          <div class="case-body" id="skills-modal-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accessible Screen-Reader Transcript -->
+  <main id="transcript" class="sr-only">
+    <h1>SOY SEANGLY (សយ ស៊ាងលី)</h1>
+    <p>Born 30 August 2007 (Age 19) in Kampong Kdei 2 Village, Kampong Kdei Commune, Chi Kreng District, Siem Reap Province, Cambodia. Youngest sibling with Mom, Dad, oldest sister, and older brother. Enjoys football, friends, quiet alone time, iced lattes, technology, and staying open-minded.</p>
+    <ul>
+      <li>Age 3-6 &amp; Grades 1-6: Primary school at Hun Sen Komru, walking red dirt roads and crossing the village pond bridge</li>
+      <li>Grades 7-9: Secondary school at Kampong Kdei High School (loved Mathematics &amp; Technology, discovered Iced Latte, rode White Honda Scoopy in the right-hand lane)</li>
+      <li>Grade 10: Left home for Siem Reap Province, studied at 10 Jan 1979 High School and started ACE (Grades 10-12)</li>
+      <li>Grades 11-12: Moved alone to Phnom Penh, graduated AIS Toul Kork in 2025, finished ACE Toul Kork GEP</li>
+      <li>University: Studying Computer Science at Institute of Technology of Cambodia (ITC), specializing in Software Engineering (Year 2)</li>
+      <li>Night Finale: Returning home to sleep inside a Phnom Penh monthly rental room under the starry night sky</li>
+    </ul>
+    <p>Email: seangly.soy13@gmail.com · Phones: 0888937379, 081813484 · GitHub: https://github.com/seangly33</p>
+  </main>
+
+  <script defer src="config/portfolio.config.js"></script>
+  <script defer src="src/js/sfx.js"></script>
+  <script defer src="src/js/pixelWorld.js"></script>
+  <script defer src="src/js/game.js"></script>
+</body>
+</html>

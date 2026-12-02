@@ -1,0 +1,134 @@
+<svg width="1200" height="750" viewBox="0 0 1200 750" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgBase" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#0E1B36"/>
+      <stop offset="55%" stop-color="#070C19"/>
+      <stop offset="100%" stop-color="#04060C"/>
+    </radialGradient>
+    <radialGradient id="orbBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbIris" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.52"/>
+      <stop offset="60%" stop-color="#6366F1" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbonA" x1="120" y1="540" x2="1080" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="48%" stop-color="#0A84FF" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="ribbonB" x1="200" y1="150" x2="1020" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#C084FC" stop-opacity="0.26"/>
+    </linearGradient>
+    <linearGradient id="rimWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="35%" stop-color="#BAE6FD" stop-opacity="0.35"/>
+      <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.55"/>
+    </linearGradient>
+    <radialGradient id="lensFill" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="30%" stop-color="#7DD3FC" stop-opacity="0.20"/>
+      <stop offset="68%" stop-color="#1D4ED8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.88"/>
+      <stop offset="35%" stop-color="#38BDF8" stop-opacity="0.48"/>
+      <stop offset="75%" stop-color="#6366F1" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="causticArc" x1="410" y1="160" x2="760" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.90"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.50"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="46"/>
+    </filter>
+    <filter id="medGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+
+  <!-- Studio Canvas -->
+  <rect width="1200" height="750" fill="url(#bgBase)"/>
+
+  <!-- Ambient Chromatic Clouds -->
+  <circle cx="380" cy="280" r="290" fill="url(#orbBlue)" filter="url(#softGlow)"/>
+  <circle cx="820" cy="430" r="280" fill="url(#orbIris)" filter="url(#softGlow)"/>
+  <circle cx="620" cy="240" r="220" fill="url(#orbCyan)" filter="url(#softGlow)"/>
+
+  <!-- Subtle Horizon Grid Lines -->
+  <g opacity="0.12" stroke="#93C5FD" stroke-width="1">
+    <circle cx="600" cy="375" r="290" stroke-dasharray="4 10"/>
+    <circle cx="600" cy="375" r="370" stroke-dasharray="2 14"/>
+  </g>
+
+  <!-- Back Sculpted Liquid Glass Ribbon -->
+  <path d="M90 525 C 260 300, 420 620, 620 385 C 805 168, 935 390, 1115 215 C 1145 275, 1125 350, 1055 415 C 875 585, 735 315, 560 490 C 395 655, 225 460, 115 585 Z"
+        fill="url(#ribbonA)" stroke="url(#rimWhite)" stroke-width="1.5"/>
+
+  <!-- Secondary Diagonal Refractive Ribbon -->
+  <path d="M165 190 C 385 110, 480 420, 695 360 C 895 304, 960 155, 1085 245 C 1020 375, 865 445, 675 485 C 455 530, 325 320, 165 260 Z"
+        fill="url(#ribbonB)" stroke="url(#rimWhite)" stroke-width="1.2" opacity="0.88"/>
+
+  <!-- Outer Tilted Glass Halo Ring -->
+  <ellipse cx="600" cy="375" rx="310" ry="132" transform="rotate(-18 600 375)"
+           fill="none" stroke="url(#causticArc)" stroke-width="2.2" opacity="0.72"/>
+  <ellipse cx="600" cy="375" rx="286" ry="116" transform="rotate(14 600 375)"
+           fill="none" stroke="url(#rimWhite)" stroke-width="1.2" opacity="0.45"/>
+
+  <!-- Central Optical Refractive Crystal Lens -->
+  <g>
+    <!-- Soft Luminous Halo Behind Lens -->
+    <circle cx="600" cy="375" r="220" fill="url(#coreGlow)" filter="url(#medGlow)"/>
+
+    <!-- Primary Lens Body -->
+    <circle cx="600" cy="375" r="188" fill="url(#lensFill)" stroke="url(#rimWhite)" stroke-width="2"/>
+
+    <!-- Inner Concentric Glass Bevel -->
+    <circle cx="600" cy="375" r="154" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+    <circle cx="600" cy="375" r="112" fill="rgba(56,189,248,0.08)" stroke="rgba(186,230,253,0.34)" stroke-width="1.2"/>
+
+    <!-- Specular Top-Left Caustic Crescent -->
+    <path d="M452 320 C 482 222, 590 184, 682 220 C 618 206, 514 242, 470 332 Z"
+          fill="#FFFFFF" opacity="0.58"/>
+    <path d="M472 308 C 504 242, 578 214, 646 232"
+          fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>
+
+    <!-- Lower-Right Chromatic Dispersion Rim -->
+    <path d="M750 432 C 718 518, 622 558, 534 532"
+          fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" opacity="0.65" filter="url(#medGlow)"/>
+    <path d="M744 436 C 712 514, 624 550, 542 528"
+          fill="none" stroke="#BAE6FD" stroke-width="1.8" stroke-linecap="round" opacity="0.82"/>
+
+    <!-- Inner Core Crystal -->
+    <circle cx="600" cy="375" r="56" fill="url(#coreGlow)" stroke="rgba(255,255,255,0.65)" stroke-width="1.4"/>
+    <ellipse cx="582" cy="354" rx="22" ry="12" transform="rotate(-28 582 354)" fill="#FFFFFF" opacity="0.62"/>
+  </g>
+
+  <!-- Floating Refractive Glass Micro-Spheres -->
+  <g>
+    <circle cx="295" cy="245" r="36" fill="url(#lensFill)" stroke="url(#rimWhite)" stroke-width="1.4"/>
+    <ellipse cx="283" cy="231" rx="12" ry="6" transform="rotate(-30 283 231)" fill="#FFFFFF" opacity="0.72"/>
+
+    <circle cx="915" cy="495" r="46" fill="url(#lensFill)" stroke="url(#rimWhite)" stroke-width="1.5"/>
+    <ellipse cx="899" cy="477" rx="16" ry="8" transform="rotate(-28 899 477)" fill="#FFFFFF" opacity="0.68"/>
+
+    <circle cx="888" cy="208" r="22" fill="url(#lensFill)" stroke="url(#rimWhite)" stroke-width="1.2"/>
+    <circle cx="881" cy="201" r="5" fill="#FFFFFF" opacity="0.75"/>
+
+    <circle cx="335" cy="542" r="26" fill="url(#lensFill)" stroke="url(#rimWhite)" stroke-width="1.2"/>
+    <circle cx="326" cy="533" r="6" fill="#FFFFFF" opacity="0.72"/>
+  </g>
+</svg>

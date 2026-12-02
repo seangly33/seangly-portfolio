@@ -1,0 +1,81 @@
+<svg width="1200" height="750" viewBox="0 0 1200 750" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="uiBg" cx="50%" cy="46%" r="72%">
+      <stop offset="0%" stop-color="#101B38"/>
+      <stop offset="58%" stop-color="#070C1A"/>
+      <stop offset="100%" stop-color="#04060D"/>
+    </radialGradient>
+    <radialGradient id="uiGlowA" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uiGlowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="isoSheet1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="isoSheet2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.20"/>
+    </linearGradient>
+    <linearGradient id="isoRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.62"/>
+    </linearGradient>
+    <radialGradient id="crystalSphere" cx="34%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="28%" stop-color="#7DD3FC" stop-opacity="0.52"/>
+      <stop offset="68%" stop-color="#2563EB" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0.68"/>
+    </radialGradient>
+    <filter id="uiBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="40"/>
+    </filter>
+    <filter id="sheetShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#02040A" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="750" fill="url(#uiBg)"/>
+  <circle cx="430" cy="360" r="290" fill="url(#uiGlowA)" filter="url(#uiBlur)"/>
+  <circle cx="790" cy="390" r="270" fill="url(#uiGlowB)" filter="url(#uiBlur)"/>
+
+  <!-- Layer 1: Base Isometric Optical Sheet -->
+  <g transform="translate(600 475) rotate(-26) skewX(24)" filter="url(#sheetShadow)">
+    <rect x="-250" y="-155" width="500" height="310" rx="30" fill="url(#isoSheet1)" stroke="url(#isoRim)" stroke-width="1.8"/>
+    <rect x="-215" y="-120" width="180" height="105" rx="18" fill="rgba(255,255,255,0.08)"/>
+    <rect x="-15" y="-120" width="230" height="105" rx="18" fill="rgba(56,189,248,0.12)"/>
+    <rect x="-215" y="10" width="430" height="105" rx="18" fill="rgba(255,255,255,0.06)"/>
+  </g>
+
+  <!-- Layer 2: Mid Frosted Bento Panel -->
+  <g transform="translate(600 370) rotate(-26) skewX(24)" filter="url(#sheetShadow)">
+    <rect x="-220" y="-135" width="440" height="270" rx="28" fill="url(#isoSheet2)" stroke="url(#isoRim)" stroke-width="2"/>
+    <rect x="-185" y="-100" width="150" height="16" rx="8" fill="rgba(255,255,255,0.75)"/>
+    <rect x="-185" y="-68" width="240" height="10" rx="5" fill="rgba(255,255,255,0.36)"/>
+    <rect x="-185" y="-26" width="175" height="124" rx="20" fill="rgba(10,132,255,0.20)" stroke="rgba(186,230,253,0.45)" stroke-width="1.2"/>
+    <rect x="10" y="-26" width="175" height="124" rx="20" fill="rgba(129,140,248,0.20)" stroke="rgba(199,210,254,0.42)" stroke-width="1.2"/>
+  </g>
+
+  <!-- Layer 3: Top Floating Specular Pill -->
+  <g transform="translate(600 245) rotate(-26) skewX(24)" filter="url(#sheetShadow)">
+    <rect x="-185" y="-44" width="370" height="88" rx="44" fill="rgba(255,255,255,0.18)" stroke="url(#isoRim)" stroke-width="2.2"/>
+    <circle cx="-126" cy="0" r="22" fill="rgba(56,189,248,0.85)"/>
+    <rect x="-86" y="-8" width="120" height="16" rx="8" fill="rgba(255,255,255,0.9)"/>
+    <rect x="64" y="-14" width="84" height="28" rx="14" fill="rgba(255,255,255,0.24)" stroke="rgba(255,255,255,0.5)" stroke-width="1"/>
+  </g>
+
+  <!-- Floating Glossy Crystal Spheres -->
+  <g>
+    <circle cx="842" cy="242" r="56" fill="url(#crystalSphere)" stroke="url(#isoRim)" stroke-width="1.8"/>
+    <ellipse cx="822" cy="218" rx="18" ry="9" transform="rotate(-28 822 218)" fill="#FFFFFF" opacity="0.82"/>
+
+    <circle cx="332" cy="498" r="44" fill="url(#crystalSphere)" stroke="url(#isoRim)" stroke-width="1.6"/>
+    <ellipse cx="317" cy="480" rx="14" ry="7" transform="rotate(-28 317 480)" fill="#FFFFFF" opacity="0.78"/>
+  </g>
+</svg>
