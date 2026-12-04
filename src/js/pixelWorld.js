@@ -248,10 +248,24 @@
         ctx.fill();
       }
       ctx.restore();
-      ctx.fillStyle = "rgba(255,220,120,0.22)";
-      ctx.fillRect(sunX - 42, sunArcY - 42, 84, 84);
+      // 16-bit pixel sun halo & inner core
+      ctx.fillStyle = "rgba(255,220,120,0.18)";
+      ctx.fillRect(sunX - 46, sunArcY - 46, 92, 92);
+      ctx.fillStyle = "rgba(255,230,150,0.28)";
+      ctx.fillRect(sunX - 36, sunArcY - 36, 72, 72);
       ctx.fillStyle = sunColor;
-      ctx.fillRect(sunX - 28, sunArcY - 28, 56, 56);
+      ctx.fillRect(sunX - 26, sunArcY - 26, 52, 52);
+      ctx.fillStyle = "#fffbeb";
+      ctx.fillRect(sunX - 18, sunArcY - 18, 16, 16);
+    }
+
+    // 16-bit Horizon Pixel-Dither Checkerboard Band
+    var dithY = Math.round(groundScreenY - 44);
+    ctx.fillStyle = nightMix > 0.5 ? "rgba(20, 28, 72, 0.25)" : "rgba(255, 255, 255, 0.09)";
+    for (var dx = 0; dx < w; dx += 12) {
+      ctx.fillRect(dx, dithY, 6, 6);
+      ctx.fillRect(dx + 6, dithY + 6, 6, 6);
+      ctx.fillRect(dx, dithY + 12, 6, 6);
     }
 
     if (nightMix > 0.25) {
@@ -264,24 +278,45 @@
       ctx.fillRect(moonX - 38, moonY - 38, 76, 76);
       ctx.fillStyle = "#fff5b8";
       ctx.fillRect(moonX - 24, moonY - 24, 48, 48);
+      ctx.fillStyle = "#fef9c3";
+      ctx.fillRect(moonX - 18, moonY - 18, 10, 10); // pixel crater shine
       ctx.fillStyle = sky.top;
       ctx.fillRect(moonX - 6, moonY - 22, 30, 32);
       ctx.restore();
+
+      // Occasional Shooting Star streaking across night sky
+      var shootCyc = (now * 0.00045) % 4;
+      if (shootCyc < 0.55) {
+        var sp = shootCyc / 0.55;
+        var stX = w * 0.72 - sp * 320;
+        var stY = 48 + sp * 110;
+        ctx.fillStyle = "rgba(255,255,255," + ((1 - sp) * moonAlpha).toFixed(2) + ")";
+        ctx.fillRect(stX, stY, 8, 4);
+        ctx.fillRect(stX + 10, stY - 4, 10, 3);
+        ctx.fillRect(stX + 22, stY - 8, 10, 2);
+      }
     }
 
+    // 3-Tone Stepped 16-Bit Pixel Clouds
+    var cloudHi = nightMix > 0.65 ? "rgba(96, 114, 178, 0.35)" : "#ffffff";
     var cloudCol =
-      nightMix > 0.65 ? "rgba(62, 76, 130, 0.35)" : sky.sunsetMix > 0.35 ? "rgba(255, 198, 168, 0.72)" : "rgba(255, 255, 255, 0.85)";
+      nightMix > 0.65 ? "rgba(62, 76, 130, 0.35)" : sky.sunsetMix > 0.35 ? "rgba(255, 198, 168, 0.78)" : "rgba(241, 248, 255, 0.9)";
     var cloudShadow =
-      nightMix > 0.65 ? "rgba(40, 50, 96, 0.3)" : sky.sunsetMix > 0.35 ? "rgba(220, 140, 132, 0.45)" : "rgba(205, 228, 255, 0.55)";
+      nightMix > 0.65 ? "rgba(40, 50, 96, 0.35)" : sky.sunsetMix > 0.35 ? "rgba(210, 128, 124, 0.5)" : "rgba(186, 218, 252, 0.65)";
     for (var c = 0; c < clouds.length; c++) {
       var cl = clouds[c];
       var cx = ((cl.x - heroWorldX * 0.06 + now * 0.015 * cl.speed) % (w + 260)) - 130;
       if (cx < -160) cx += w + 260;
       ctx.fillStyle = cloudCol;
       ctx.fillRect(cx, cl.y, cl.w, 20);
-      ctx.fillRect(cx + 18, cl.y - 12, cl.w - 36, 12);
+      ctx.fillRect(cx + 16, cl.y - 12, cl.w - 32, 12);
+      ctx.fillRect(cx + 30, cl.y - 20, cl.w - 64, 8);
+      ctx.fillStyle = cloudHi;
+      ctx.fillRect(cx + 20, cl.y - 12, cl.w - 48, 4);
+      ctx.fillRect(cx + 34, cl.y - 20, cl.w - 76, 4);
       ctx.fillStyle = cloudShadow;
-      ctx.fillRect(cx + 8, cl.y + 18, cl.w - 16, 6);
+      ctx.fillRect(cx + 8, cl.y + 16, cl.w - 16, 6);
+      ctx.fillRect(cx + 20, cl.y + 22, cl.w - 40, 4);
     }
 
     // Animated Airplane + Contrail
@@ -637,14 +672,24 @@
       var kind = Math.abs(Math.floor(tx / 210)) % 5;
 
       if (kind === 0) {
-        // BIG Sugar Palm
+        // BIG Sugar Palm with bark ridges & hanging golden coconuts
         var swayP = Math.sin(now * 0.002 + tx * 0.01) * 4 * scale;
         ctx.fillStyle = lerpColor("#6d462b", "#2d1f24", nightMix);
         ctx.fillRect(tsx, groundScreenY - 170 * scale, 14 * scale, 170 * scale);
+        ctx.fillStyle = lerpColor("#8f5d38", "#3d2a30", nightMix);
+        for (var br2 = 20; br2 < 160; br2 += 18) {
+          ctx.fillRect(tsx + 2 * scale, groundScreenY - br2 * scale, 10 * scale, 4 * scale);
+        }
         ctx.fillStyle = lerpColor("#28a745", "#144b2f", nightMix);
         ctx.fillRect(tsx - 42 * scale + swayP, groundScreenY - 198 * scale, 98 * scale, 24 * scale);
         ctx.fillStyle = lerpColor("#42cc5d", "#1e6640", nightMix);
         ctx.fillRect(tsx - 22 * scale + swayP, groundScreenY - 220 * scale, 58 * scale, 22 * scale);
+        ctx.fillStyle = lerpColor("#86efac", "#2a8552", nightMix);
+        ctx.fillRect(tsx - 12 * scale + swayP, groundScreenY - 220 * scale, 24 * scale, 6 * scale);
+        // Hanging coconuts cluster
+        ctx.fillStyle = "#b45309";
+        ctx.fillRect(tsx - 4 * scale + swayP, groundScreenY - 176 * scale, 8 * scale, 8 * scale);
+        ctx.fillRect(tsx + 6 * scale + swayP, groundScreenY - 174 * scale, 8 * scale, 8 * scale);
       } else if (kind === 1) {
         // BIG Wide Banyan / Rain Tree
         ctx.fillStyle = lerpColor("#5c3a24", "#261a20", nightMix);
@@ -679,6 +724,40 @@
         ctx.fillStyle = lerpColor("#4ade80", "#226842", nightMix);
         ctx.fillRect(tsx - 12 * scale, groundScreenY - 46 * scale, 32 * scale, 16 * scale);
       }
+    }
+
+    // Wooden Village Fences along Kampong Kdei red dirt road (1050..3650)
+    if (worldLeft < 3700) {
+      var fStart = Math.max(1050, Math.floor(worldLeft / 180) * 180);
+      for (var fx = fStart; fx < Math.min(3650, worldRight); fx += 180) {
+        var fsx = (fx - cameraX) * scale;
+        ctx.fillStyle = lerpColor("#78492a", "#2b1b14", nightMix);
+        ctx.fillRect(fsx, groundScreenY - 22 * scale, 6 * scale, 22 * scale);
+        ctx.fillRect(fsx + 60 * scale, groundScreenY - 22 * scale, 6 * scale, 22 * scale);
+        ctx.fillRect(fsx, groundScreenY - 16 * scale, 66 * scale, 4 * scale);
+        ctx.fillRect(fsx, groundScreenY - 8 * scale, 66 * scale, 4 * scale);
+      }
+    }
+
+    // Classic Cambodian Red & White Highway Kilometer Milestones
+    var kmSpots = [
+      { x: 4720, label: "KM 12" },
+      { x: 6320, label: "SR 08" },
+      { x: 7940, label: "PP 15" },
+      { x: 9740, label: "PP 02" }
+    ];
+    for (var ki = 0; ki < kmSpots.length; ki++) {
+      var km = kmSpots[ki];
+      if (km.x < worldLeft || km.x > worldRight) continue;
+      var ksx = (km.x - cameraX) * scale;
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(ksx, groundScreenY - 28 * scale, 26 * scale, 28 * scale);
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(ksx, groundScreenY - 28 * scale, 26 * scale, 10 * scale);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold " + Math.max(6, Math.round(6.5 * scale)) + 'px "Press Start 2P", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText(km.label, ksx + 13 * scale, groundScreenY - 8 * scale);
     }
 
     // Phnom Penh Streetlamps along the Highway
@@ -894,10 +973,24 @@
             ctx.fillRect(dx, groundScreenY + 29 * scale, 38 * scale, 4 * scale);
           }
         }
+        // Pixel asphalt texture pebbles & Phnom Penh red-white curb bricks
+        var curbStep = 40 * scale;
+        var curbOff = (cameraX * scale) % curbStep;
+        for (var cx3 = rx2 - curbOff; cx3 < rx2 + rw2; cx3 += curbStep) {
+          if (cx3 > rx2) {
+            ctx.fillStyle = "rgba(148,163,184,0.22)";
+            ctx.fillRect(cx3 + 8 * scale, groundScreenY + 14 * scale, 4 * scale, 3 * scale);
+            ctx.fillRect(cx3 + 22 * scale, groundScreenY + 46 * scale, 4 * scale, 3 * scale);
+            if (cameraX + cx3 / scale > 7600) {
+              ctx.fillStyle = Math.floor((cameraX * scale + cx3) / curbStep) % 2 === 0 ? "#dc2626" : "#f8fafc";
+              ctx.fillRect(cx3, groundScreenY - 2 * scale, 20 * scale, 4 * scale);
+            }
+          }
+        }
       }
     }
 
-    // Subterranean bedrock checkerboard below road
+    // Multi-Layer 16-bit Pixel Soil Strata + Embedded Pebbles & Stones below road
     var soilOffset = (cameraX * scale) % 48;
     ctx.fillStyle = lerpColor("#6d462b", "#1c1622", nightMix);
     ctx.fillRect(0, groundScreenY + 62 * scale, w, h - groundScreenY);
@@ -905,6 +998,11 @@
     for (var gx = -soilOffset; gx < w + 48; gx += 48) {
       ctx.fillRect(gx, groundScreenY + 62 * scale, 24, 24);
       ctx.fillRect(gx + 24, groundScreenY + 86 * scale, 24, 24);
+      // Embedded pixel stones & terracotta bricks
+      ctx.fillStyle = lerpColor("#8c5e3c", "#2a2236", nightMix);
+      ctx.fillRect(gx + 6, groundScreenY + 68 * scale, 8, 5);
+      ctx.fillRect(gx + 30, groundScreenY + 94 * scale, 10, 6);
+      ctx.fillStyle = lerpColor("#52331f", "#140f19", nightMix);
     }
   }
 
@@ -1049,6 +1147,15 @@
     var winY = topY + 34 * scale;
     ctx.fillStyle = "#06081d";
     ctx.fillRect(winX, winY, 96 * scale, 68 * scale);
+    // Diagonal soft moonlight beam streaming onto floor
+    ctx.fillStyle = "rgba(186, 230, 253, 0.08)";
+    ctx.beginPath();
+    ctx.moveTo(winX, winY + 68 * scale);
+    ctx.lineTo(winX + 96 * scale, winY + 68 * scale);
+    ctx.lineTo(winX + 40 * scale, groundScreenY - 18 * scale);
+    ctx.lineTo(winX - 42 * scale, groundScreenY - 18 * scale);
+    ctx.closePath();
+    ctx.fill();
     ctx.fillStyle = "#e2e8f0";
     ctx.fillRect(winX + 46 * scale, winY, 4 * scale, 68 * scale);
     ctx.fillRect(winX, winY + 32 * scale, 96 * scale, 4 * scale);
@@ -1056,6 +1163,32 @@
     ctx.fillRect(winX + 18 * scale, winY + 14 * scale, 4 * scale, 4 * scale);
     ctx.fillRect(winX + 74 * scale, winY + 18 * scale, 6 * scale, 6 * scale);
     ctx.fillRect(winX + 24 * scale, winY + 48 * scale, 4 * scale, 4 * scale);
+
+    // Ticking Pixel Wall Clock & Colorful Mini Bookshelf
+    var clkX = sx + 110 * scale;
+    var clkY = topY + 42 * scale;
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(clkX, clkY, 20 * scale, 20 * scale);
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(clkX + 9 * scale, clkY + 4 * scale, 2 * scale, 7 * scale);
+    ctx.fillRect(clkX + 9 * scale, clkY + 9 * scale, Math.floor(now / 500) % 2 === 0 ? 6 * scale : 4 * scale, 2 * scale);
+
+    // Mini Bookshelf with colorful CS books
+    var shX = sx + 96 * scale;
+    var shY = topY + 84 * scale;
+    ctx.fillStyle = "#78492a";
+    ctx.fillRect(shX, shY + 14 * scale, 64 * scale, 5 * scale);
+    var bookCols = ["#ef4444", "#38bdf8", "#39ff88", "#fbbf24", "#a855f7"];
+    for (var bk = 0; bk < 5; bk++) {
+      ctx.fillStyle = bookCols[bk];
+      ctx.fillRect(shX + (6 + bk * 11) * scale, shY + (bk % 2) * 2 * scale, 8 * scale, (14 - (bk % 2) * 2) * scale);
+    }
+
+    // Cozy Pixel Floor Rug
+    ctx.fillStyle = "#991b1b";
+    ctx.fillRect(sx + 132 * scale, groundScreenY - 14 * scale, 82 * scale, 10 * scale);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillRect(sx + 138 * scale, groundScreenY - 12 * scale, 70 * scale, 6 * scale);
 
     var postX = sx + 32 * scale;
     var postY = topY + 38 * scale;
@@ -1702,6 +1835,13 @@
     ctx.fillRect(-11 * ps, -11 * ps, 14 * ps, 6 * ps);
     ctx.fillRect(2 * ps, -13 * ps, 7 * ps, 8 * ps);
     ctx.fillRect(6 * ps, -16 * ps, 4 * ps, 4 * ps);
+    // Chrome rearview mirror & glossy fairing highlight
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(7 * ps, -20 * ps, 1.5 * ps, 4 * ps);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(6 * ps, -22 * ps, 3 * ps, 2 * ps);
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(5 * ps, -7 * ps, 7 * ps, 2 * ps); // front fender
     ctx.fillStyle = "#e2e8f0";
     ctx.fillRect(-9 * ps, -8 * ps, 10 * ps, 2 * ps);
     ctx.fillStyle = "#78350f";
