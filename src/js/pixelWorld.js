@@ -1972,6 +1972,68 @@
     }
   }
 
+  /* Painterly Depth Mist separating Distant Mountains from Midground Landmarks */
+  function drawAtmosphericMist(w, groundScreenY, nightMix, sunsetMix) {
+    var mistCol =
+      nightMix > 0.55
+        ? "rgba(22, 30, 82, 0.34)"
+        : sunsetMix > 0.3
+          ? "rgba(255, 168, 128, 0.28)"
+          : "rgba(186, 224, 255, 0.28)";
+    var g = ctx.createLinearGradient(0, groundScreenY - 135, 0, groundScreenY);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(1, mistCol);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, groundScreenY - 135, w, 135);
+  }
+
+  /* Shimmering Neon & Streetlamp Reflections on Wet / Night Phnom Penh Asphalt */
+  function drawWetRoadReflections(w, groundScreenY, cameraX, scale, heroWorldX, nightMix, now) {
+    var isWet = (heroWorldX >= 6200 && heroWorldX <= 7900) || nightMix > 0.35;
+    if (!isWet) return;
+    var hwyStart = Math.max(0, (4620 - cameraX) * scale);
+    var hwyEnd = Math.min(w, (14650 - cameraX) * scale);
+    if (hwyEnd <= hwyStart) return;
+
+    var cols = ["rgba(255,224,125,0.22)", "rgba(56,189,248,0.18)", "rgba(255,139,216,0.16)"];
+    var step = 110 * scale;
+    var off = (cameraX * scale) % step;
+    for (var rx = hwyStart - off; rx < hwyEnd; rx += step) {
+      if (rx < hwyStart) continue;
+      var idx = Math.abs(Math.floor((rx + cameraX * scale) / step)) % cols.length;
+      var shimmer = Math.sin(now * 0.006 + rx * 0.05) * 6 * scale;
+      ctx.fillStyle = cols[idx];
+      ctx.fillRect(rx + shimmer, groundScreenY + 12 * scale, 26 * scale, 4 * scale);
+      ctx.fillRect(rx - shimmer * 0.6 + 8 * scale, groundScreenY + 42 * scale, 32 * scale, 5 * scale);
+    }
+  }
+
+  /* Fast-Moving Foreground Parallax Silhouette Tufts & Bokeh Depth */
+  function drawForegroundParallax(w, h, groundScreenY, cameraX, scale, nightMix, now) {
+    var fgScroll = cameraX * 1.26 * scale;
+    var step = 220;
+    var off = fgScroll % step;
+    var grassCol = nightMix > 0.55 ? "#070b1f" : "#11331e";
+    var tipCol = nightMix > 0.55 ? "#131e47" : "#1e5932";
+
+    for (var x = -off; x < w + step; x += step) {
+      ctx.fillStyle = grassCol;
+      ctx.fillRect(x, h - 22, 18, 22);
+      ctx.fillRect(x + 10, h - 30, 8, 30);
+      ctx.fillStyle = tipCol;
+      ctx.fillRect(x + 12, h - 34, 4, 8);
+    }
+
+    // Subtle cinematic edge vignette framing the stage
+    var vig = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.36, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, nightMix > 0.5 ? "rgba(2, 4, 18, 0.42)" : "rgba(10, 14, 34, 0.24)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+    void groundScreenY;
+    void now;
+  }
+
   function render(opts) {
     if (!ctx || !canvas) return;
     var w = window.innerWidth;
@@ -1991,12 +2053,14 @@
 
     drawSky(w, groundScreenY, heroWorldX, zones, vibe, now);
     drawDistantSilhouettes(w, groundScreenY, cameraX, scale, nightMix);
+    drawAtmosphericMist(w, groundScreenY, nightMix, skyState.sunsetMix);
     drawArchitectureAndMonuments(w, groundScreenY, cameraX, scale, nightMix, now);
     drawKhmerCulture(w, groundScreenY, cameraX, scale, nightMix, now);
     drawNatureAndRoadside(w, groundScreenY, cameraX, scale, nightMix, now);
     drawCampusLandmarks(w, groundScreenY, cameraX, scale);
     drawRentalRoom(w, groundScreenY, cameraX, scale, now, stageMode === "sleeping");
     drawGround(w, h, groundScreenY, cameraX, scale, nightMix);
+    drawWetRoadReflections(w, groundScreenY, cameraX, scale, heroWorldX, nightMix, now);
     drawPondAndBridge(w, groundScreenY, cameraX, scale, nightMix, now);
     drawAmbientLife(w, groundScreenY, cameraX, scale, nightMix, now);
     drawAccidents(w, groundScreenY, cameraX, scale, opts.accidents, opts.triggeredAccidents, now);
@@ -2038,6 +2102,7 @@
 
     drawMonsoonRain(w, groundScreenY, heroWorldX, now);
     updateAndDrawParticles(cameraX, scale, groundScreenY, opts.dt);
+    drawForegroundParallax(w, h, groundScreenY, cameraX, scale, nightMix, now);
   }
 
   window.SeanglyPixelWorld = {

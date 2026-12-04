@@ -926,10 +926,11 @@ body,
   left: max(28px, var(--safe-l));
   top: max(22px, var(--safe-t));
   box-sizing: border-box;
-  max-width: min(420px, calc(100vw - 515px));
-  background: var(--panel);
+  max-width: min(410px, calc(100vw - 600px));
+  background: linear-gradient(180deg, rgba(14, 16, 48, 0.94), rgba(8, 9, 28, 0.96));
   border: 4px solid var(--text);
-  box-shadow: var(--shadow);
+  border-top: 4px solid var(--accent);
+  box-shadow: var(--shadow), 0 0 18px color-mix(in srgb, var(--accent) 26%, transparent);
   padding: 9px 12px;
 }
 
@@ -1261,7 +1262,8 @@ body,
 .progress .fill {
   height: 10px;
   width: 0%;
-  background: var(--amber);
+  background: linear-gradient(90deg, #004d98, #a50044, #ffc23d, #39ff88);
+  box-shadow: 0 0 10px rgba(255, 194, 61, 0.45);
 }
 
 .pct-label {
