@@ -360,21 +360,40 @@
     }
   }
 
-  /* Mountains, Angkor Wat & Diverse Phnom Penh Glass Towers */
-  function drawDistantSilhouettes(w, groundScreenY, cameraX, scale, nightMix) {
+  /* Layered Mountain Peaks, Rolling Jungle Treeline, Angkor Wat & Rich Phnom Penh Skyline */
+  function drawDistantSilhouettes(w, groundScreenY, cameraX, scale, nightMix, now) {
     var farScroll = cameraX * 0.14;
     var mtnCol = lerpColor("#4287c8", "#11183c", nightMix);
-    var mtnHi = lerpColor("#64a5dc", "#1a2554", nightMix);
-    var step = 280;
-    var first = Math.floor((farScroll - 200) / step) * step;
+    var mtnShadow = lerpColor("#2e66a3", "#0b1029", nightMix);
+    var mtnHi = lerpColor("#7cc0f0", "#1f2e63", nightMix);
+    var step = 260;
+    var first = Math.floor((farScroll - 220) / step) * step;
     for (var mx = first; mx < farScroll + w + 320; mx += step) {
       var sx = mx - farScroll;
-      var h = 110 + ((Math.abs(mx) * 37) % 85);
+      var h = 115 + ((Math.abs(mx) * 37) % 85);
+      // Stepped pixel mountain peak with lit left face & shaded right slope
       ctx.fillStyle = mtnCol;
-      ctx.fillRect(sx, groundScreenY - h, step - 30, h);
-      ctx.fillRect(sx + 40, groundScreenY - h - 34, step - 110, 34);
+      ctx.fillRect(sx, groundScreenY - h, step - 10, h);
+      ctx.fillRect(sx + 32, groundScreenY - h - 28, step - 74, 28);
+      ctx.fillRect(sx + 68, groundScreenY - h - 52, step - 146, 24);
+      ctx.fillStyle = mtnShadow;
+      ctx.fillRect(sx + step * 0.52, groundScreenY - h, step * 0.44, h);
+      ctx.fillRect(sx + step * 0.52, groundScreenY - h - 28, step * 0.3, 28);
       ctx.fillStyle = mtnHi;
-      ctx.fillRect(sx + 48, groundScreenY - h - 34, 48, 12);
+      ctx.fillRect(sx + 70, groundScreenY - h - 52, 34, 10);
+      ctx.fillRect(sx + 36, groundScreenY - h - 28, 36, 8);
+    }
+
+    // Rolling distant jungle treeline along the horizon
+    var treeScroll = cameraX * 0.24;
+    var tStep = 92;
+    var tFirst = Math.floor((treeScroll - 100) / tStep) * tStep;
+    ctx.fillStyle = lerpColor("#1f6b47", "#0b1d2e", nightMix);
+    for (var jx = tFirst; jx < treeScroll + w + 120; jx += tStep) {
+      var jsx = jx - treeScroll;
+      var jh = 34 + ((Math.abs(jx) * 19) % 28);
+      ctx.fillRect(jsx, groundScreenY - jh, tStep + 4, jh);
+      ctx.fillRect(jsx + 14, groundScreenY - jh - 14, tStep - 28, 14);
     }
 
     // Angkor Wat monumental silhouette
@@ -399,30 +418,51 @@
       }
     }
 
-    // Varied Phnom Penh Modern Skyline (Glass Towers, Stepped Roofs, Spires)
+    // Varied Phnom Penh Modern Skyline (Vattanac Dragon-Back Tower, Glass Towers, Spires, Beacons & Neon Rooftops)
     var ppScroll = cameraX * 0.42;
     var cityFirst = Math.max(3200, Math.floor((ppScroll - 200) / 185) * 185);
+    var beaconBlink = Math.floor((now || 0) / 480) % 2 === 0;
     for (var cx = cityFirst; cx < ppScroll + w + 240; cx += 185) {
       var bx = cx - ppScroll;
-      var style = Math.abs(Math.floor(cx / 185)) % 3;
-      var bh = 130 + ((cx * 17) % 150);
-      var bw = 78 + ((cx * 7) % 44);
+      var style = Math.abs(Math.floor(cx / 185)) % 4;
+      var bh = 135 + ((cx * 17) % 155);
+      var bw = 82 + ((cx * 7) % 44);
       if (style === 0) {
-        // Glass Tower with Spire
+        // Glass Tower with Blinking Aviation Beacon Spire
         ctx.fillStyle = lerpColor("#28557c", "#0f2042", nightMix);
         ctx.fillRect(bx, groundScreenY - bh, bw, bh);
         ctx.fillStyle = lerpColor("#38bdf8", "#1d4ed8", nightMix);
         ctx.fillRect(bx + 6, groundScreenY - bh, bw - 12, 8);
-        ctx.fillRect(bx + bw / 2 - 2, groundScreenY - bh - 26, 4, 26);
+        ctx.fillRect(bx + bw / 2 - 2, groundScreenY - bh - 30, 4, 30);
+        if (beaconBlink) {
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(bx + bw / 2 - 3, groundScreenY - bh - 34, 6, 6);
+        }
       } else if (style === 1) {
-        // Stepped Penthouse Condo
+        // Vattanac-Inspired Curved Dragon-Back Tower Silhouette
+        ctx.fillStyle = lerpColor("#1f4d78", "#0c1b3a", nightMix);
+        ctx.fillRect(bx, groundScreenY - bh, bw, bh);
+        ctx.fillRect(bx - 12, groundScreenY - bh - 26, bw + 4, 26);
+        ctx.fillRect(bx - 22, groundScreenY - bh - 44, bw - 14, 18);
+        ctx.fillStyle = lerpColor("#60a5fa", "#38bdf8", nightMix);
+        ctx.fillRect(bx - 22, groundScreenY - bh - 44, bw - 14, 4);
+      } else if (style === 2) {
+        // Stepped Penthouse Condo with Glowing Neon Rooftop Trim
         ctx.fillStyle = lerpColor("#3a4b7a", "#171d42", nightMix);
         ctx.fillRect(bx, groundScreenY - bh, bw, bh);
         ctx.fillRect(bx + 14, groundScreenY - bh - 22, bw - 28, 22);
+        if (nightMix > 0.3) {
+          ctx.fillStyle = "#ff8bd8";
+          ctx.fillRect(bx + 16, groundScreenY - bh - 24, bw - 32, 4);
+        }
       } else {
-        // Warm Terrace High-Rise
+        // Warm Terrace High-Rise with Cyan Rooftop Sign
         ctx.fillStyle = lerpColor("#4a426e", "#1e1a3d", nightMix);
         ctx.fillRect(bx, groundScreenY - bh, bw, bh);
+        if (nightMix > 0.3) {
+          ctx.fillStyle = "#39ff88";
+          ctx.fillRect(bx + 10, groundScreenY - bh - 12, bw - 20, 6);
+        }
       }
       ctx.fillStyle = nightMix > 0.5 ? "#ffe07d" : nightMix > 0.2 ? "#ffc266" : "rgba(186,230,253,0.45)";
       for (var wy = groundScreenY - bh + 20; wy < groundScreenY - 22; wy += 24) {
@@ -1972,6 +2012,89 @@
     }
   }
 
+  /* Rich Roadside Street Graphics: Cambodian Noodle/BBQ Carts, Cycling Traffic Lights & Power Lines */
+  function drawRoadsideProps(w, groundScreenY, cameraX, scale, nightMix, now) {
+    var worldLeft = cameraX - 300;
+    var worldRight = cameraX + w / scale + 300;
+
+    // 1. Utility Poles & Drooping Pixel Power Lines along the Highway (5000..13600)
+    var pStart = Math.max(5000, Math.floor(worldLeft / 520) * 520);
+    for (var px = pStart; px < Math.min(13600, worldRight); px += 520) {
+      var psx = (px - cameraX) * scale;
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(psx, groundScreenY - 196 * scale, 5 * scale, 196 * scale);
+      ctx.fillRect(psx - 14 * scale, groundScreenY - 190 * scale, 33 * scale, 4 * scale);
+      // Drooping pixel wire to next pole
+      ctx.fillStyle = nightMix > 0.5 ? "rgba(148,163,184,0.22)" : "rgba(30,41,59,0.38)";
+      for (var seg = 0; seg < 16; seg++) {
+        var frac = seg / 16;
+        var wx = psx + frac * 520 * scale;
+        var sag = Math.sin(frac * Math.PI) * 20 * scale;
+        ctx.fillRect(wx, groundScreenY - 188 * scale + sag, 34 * scale, 2);
+      }
+    }
+
+    // 2. Cambodian Street-Food Carts (Noodle & BBQ Cart with Warm Lantern & Plastic Stools)
+    var cartXs = [5800, 9680];
+    for (var ci = 0; ci < cartXs.length; ci++) {
+      var cx0 = cartXs[ci];
+      if (cx0 < worldLeft || cx0 > worldRight) continue;
+      var csx = (cx0 - cameraX) * scale;
+      // Red plastic stools
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(csx - 24 * scale, groundScreenY - 14 * scale, 14 * scale, 14 * scale);
+      ctx.fillRect(csx + 86 * scale, groundScreenY - 14 * scale, 14 * scale, 14 * scale);
+      // Steel food cart body + glowing glass showcase + wheels
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(csx + 8 * scale, groundScreenY - 10 * scale, 12 * scale, 10 * scale);
+      ctx.fillRect(csx + 56 * scale, groundScreenY - 10 * scale, 12 * scale, 10 * scale);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(csx + 4 * scale, groundScreenY - 46 * scale, 68 * scale, 36 * scale);
+      ctx.fillStyle = "#fde68a";
+      ctx.fillRect(csx + 12 * scale, groundScreenY - 40 * scale, 52 * scale, 20 * scale);
+      // Striped red/yellow awning + hanging warm bulb
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(csx - 4 * scale, groundScreenY - 68 * scale, 84 * scale, 14 * scale);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillRect(csx + 34 * scale, groundScreenY - 54 * scale, 8 * scale, 8 * scale);
+      // Sizzling BBQ smoke wisps
+      var smk = (now * 0.001 + ci) % 1;
+      ctx.fillStyle = "rgba(255,255,255," + ((1 - smk) * 0.5).toFixed(2) + ")";
+      ctx.fillRect(csx + 24 * scale, groundScreenY - (74 + smk * 28) * scale, 8 * scale, 8 * scale);
+      ctx.fillStyle = "#0b0f26";
+      ctx.fillRect(csx - 6 * scale, groundScreenY - 88 * scale, 88 * scale, 15 * scale);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold " + Math.max(6, Math.round(7 * scale)) + 'px "Press Start 2P", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("KHMER BBQ", csx + 38 * scale, groundScreenY - 77 * scale);
+    }
+
+    // 3. Animated Cycling Pixel Traffic Lights at Phnom Penh Intersections
+    var tlXs = [7880, 9880];
+    var phase = Math.floor(now / 1800) % 3; // 0=green, 1=yellow, 2=red
+    for (var ti = 0; ti < tlXs.length; ti++) {
+      var tx0 = tlXs[ti];
+      if (tx0 < worldLeft || tx0 > worldRight) continue;
+      var tsx = (tx0 - cameraX) * scale;
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(tsx, groundScreenY - 144 * scale, 7 * scale, 144 * scale);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(tsx - 6 * scale, groundScreenY - 154 * scale, 19 * scale, 46 * scale);
+      // Red / Yellow / Green bulbs
+      ctx.fillStyle = phase === 2 ? "#ef4444" : "#450a0a";
+      ctx.fillRect(tsx - 1 * scale, groundScreenY - 148 * scale, 9 * scale, 9 * scale);
+      ctx.fillStyle = phase === 1 ? "#facc15" : "#422006";
+      ctx.fillRect(tsx - 1 * scale, groundScreenY - 135 * scale, 9 * scale, 9 * scale);
+      ctx.fillStyle = phase === 0 ? "#39ff88" : "#052e16";
+      ctx.fillRect(tsx - 1 * scale, groundScreenY - 122 * scale, 9 * scale, 9 * scale);
+      // Soft halo on active bulb
+      var haloCol = phase === 2 ? "rgba(239,68,68,0.28)" : phase === 1 ? "rgba(250,204,21,0.28)" : "rgba(57,255,136,0.28)";
+      var haloY = phase === 2 ? -153 : phase === 1 ? -140 : -127;
+      ctx.fillStyle = haloCol;
+      ctx.fillRect(tsx - 6 * scale, groundScreenY + haloY * scale, 19 * scale, 19 * scale);
+    }
+  }
+
   /* Painterly Depth Mist separating Distant Mountains from Midground Landmarks */
   function drawAtmosphericMist(w, groundScreenY, nightMix, sunsetMix) {
     var mistCol =
@@ -2052,10 +2175,11 @@
     var nightMix = skyState.nightMix;
 
     drawSky(w, groundScreenY, heroWorldX, zones, vibe, now);
-    drawDistantSilhouettes(w, groundScreenY, cameraX, scale, nightMix);
+    drawDistantSilhouettes(w, groundScreenY, cameraX, scale, nightMix, now);
     drawAtmosphericMist(w, groundScreenY, nightMix, skyState.sunsetMix);
     drawArchitectureAndMonuments(w, groundScreenY, cameraX, scale, nightMix, now);
     drawKhmerCulture(w, groundScreenY, cameraX, scale, nightMix, now);
+    drawRoadsideProps(w, groundScreenY, cameraX, scale, nightMix, now);
     drawNatureAndRoadside(w, groundScreenY, cameraX, scale, nightMix, now);
     drawCampusLandmarks(w, groundScreenY, cameraX, scale);
     drawRentalRoom(w, groundScreenY, cameraX, scale, now, stageMode === "sleeping");
