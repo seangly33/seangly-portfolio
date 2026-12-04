@@ -24,6 +24,28 @@ const RATE_WINDOW_MS = 60 * 1000;
 const RATE_MAX_REQUESTS = 5;
 const rateBuckets = new Map();
 
+const KHMER_CULTURE = {
+  heritage: "Cambodia — Kingdom of Wonder",
+  instruments: [
+    { name: "Roneat Ek", role: "Bamboo xylophone leading bright Pinpeat melodies" },
+    { name: "Chapei Dang Veng", role: "Two-string long-neck Khmer lute for storytelling" },
+    { name: "Chhing", role: "Small bronze finger cymbals keeping crisp rhythm" },
+    { name: "Skor Thom", role: "Traditional double-headed ceremonial drum" }
+  ],
+  festivals: [
+    { name: "Khmer New Year (Choul Chnam Thmey)", season: "April", vibe: "Village games, water blessings & family reunions" },
+    { name: "Pchum Ben", season: "September-October", vibe: "Ancestors' Day, pagoda offerings & morning bells" },
+    { name: "Water Festival (Bon Om Touk)", season: "November", vibe: "Traditional boat racing, glowing lanterns & moon salute" }
+  ],
+  symbols: ["Apsara Celestial Dance", "Checkered Krama Scarf", "Golden Temple Spires", "Lotus Blossom"],
+  proverbs: [
+    "Slowly, slowly, you reach the destination — patience builds mastery.",
+    "Knowledge is the greatest treasure that no one can ever take away.",
+    "Respect your roots as deeply as you reach for the sky.",
+    "A calm mind and steady hands turn hard days into lasting craft."
+  ]
+};
+
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -217,19 +239,27 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.method === "OPTIONS" && pathname.startsWith("/api/")) {
-    res.writeHead(204, { ...SECURITY_HEADERS, Allow: "GET, HEAD, POST, DELETE, OPTIONS" });
-    res.end();
-    return;
-  }
-
   if (pathname === "/api/health" && (req.method === "GET" || req.method === "HEAD")) {
     return sendJson(res, 200, {
       ok: true,
       service: "seangly-portfolio",
       security: "hardened",
+      features: ["messages", "khmer-culture"],
       uptimeSeconds: Math.round(process.uptime())
     });
+  }
+
+  if ((pathname === "/api/culture" || pathname === "/api/culture/daily") && (req.method === "GET" || req.method === "HEAD")) {
+    const dayIndex = new Date().getDate() % KHMER_CULTURE.proverbs.length;
+    const payload =
+      pathname === "/api/culture/daily"
+        ? {
+            ok: true,
+            proverb: KHMER_CULTURE.proverbs[dayIndex],
+            instrument: KHMER_CULTURE.instruments[dayIndex % KHMER_CULTURE.instruments.length]
+          }
+        : { ok: true, dailyProverb: KHMER_CULTURE.proverbs[dayIndex], culture: KHMER_CULTURE };
+    return sendJson(res, 200, payload);
   }
 
   if (pathname === "/api/messages" && req.method === "GET") {
@@ -297,7 +327,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname.startsWith("/api/")) {
-    const isKnownRoute = pathname === "/api/health" || pathname === "/api/messages" || pathname.startsWith("/api/messages/");
+    const isKnownRoute =
+      pathname === "/api/health" ||
+      pathname === "/api/culture" ||
+      pathname === "/api/culture/daily" ||
+      pathname === "/api/messages" ||
+      pathname.startsWith("/api/messages/");
     return sendJson(res, isKnownRoute ? 405 : 404, {
       ok: false,
       error: isKnownRoute ? "Method not allowed." : "API route not found."

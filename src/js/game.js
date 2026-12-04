@@ -720,6 +720,10 @@
       '<div class="mini-proj-grid">' +
       projsHtml +
       "</div>" +
+      '<div id="culture-banner" style="padding:10px 12px;background:#17103a;border:3px solid #f59e0b;font-family:var(--body);font-size:13px;color:#fef3c7;">' +
+      '<div style="font-family:var(--pixel);font-size:8px;color:#fbbf24;margin-bottom:5px;">KHMER CULTURAL HERITAGE · RONEAT EK &amp; CHAPEI</div>' +
+      '<div id="culture-proverb">“Slowly, slowly, you reach the destination — patience builds mastery.”</div>' +
+      "</div>" +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:8px;border-top:3px dashed #3a3470;">' +
       '<span style="font-family:var(--mono);font-size:12px;color:#cbd5e1;">' +
       escapeHtml(p.email) +
@@ -740,6 +744,20 @@
         openCaseModal(pid);
       });
     });
+
+    // Live-fetch Khmer cultural proverb from server /api/culture (graceful fallback on static hosts)
+    if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") {
+      fetch("/api/culture/daily")
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          var provEl = qs("#culture-proverb", body);
+          if (provEl && res && res.ok && res.proverb) {
+            var inst = res.instrument ? " · Instrument: " + res.instrument.name : "";
+            provEl.textContent = "“" + res.proverb + "”" + inst;
+          }
+        })
+        .catch(function () {});
+    }
 
     modalOpen = true;
     modal.classList.add("open");
@@ -880,6 +898,18 @@
               ? "CAMBODIA DAYLIGHT"
               : "PHNOM PENH NIGHT";
         showToast("SKY MODE: " + label);
+      });
+    }
+
+    var musicBtn = qs("#btn-music");
+    if (musicBtn) {
+      musicBtn.addEventListener("click", function () {
+        if (!window.SeanglySFX || !window.SeanglySFX.toggleMusic) return;
+        var playing = window.SeanglySFX.toggleMusic();
+        musicBtn.textContent = playing ? "♪ KHMER ON" : "♪ KHMER";
+        musicBtn.classList.toggle("on", playing);
+        musicBtn.setAttribute("aria-pressed", String(playing));
+        showToast(playing ? "KHMER PINPEAT MUSIC: ON" : "KHMER MUSIC: MUTED");
       });
     }
 

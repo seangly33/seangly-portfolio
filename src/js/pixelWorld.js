@@ -796,11 +796,20 @@
     ctx.fillRect(duckX + 14 * scale, groundScreenY + 30 * scale, 8 * scale, 9 * scale);
     ctx.fillStyle = "#f97316";
     ctx.fillRect(duckX + 22 * scale, groundScreenY + 33 * scale, 5 * scale, 4 * scale);
-    // Small wooden pond boat
-    var boatX = lx + (565 + Math.cos(now * 0.0012) * 30) * scale;
-    ctx.fillStyle = "#78350f";
-    ctx.fillRect(boatX, groundScreenY + 42 * scale, 58 * scale, 12 * scale);
-    ctx.fillRect(boatX + 8 * scale, groundScreenY + 52 * scale, 42 * scale, 6 * scale);
+    // Small traditional Bon Om Touk red/gold racing boat with paddlers on the pond
+    var boatX = lx + (520 + Math.cos(now * 0.0012) * 45) * scale;
+    ctx.fillStyle = "#b91c1c";
+    ctx.fillRect(boatX, groundScreenY + 42 * scale, 92 * scale, 10 * scale);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillRect(boatX - 8 * scale, groundScreenY + 34 * scale, 10 * scale, 10 * scale); // curved prow
+    ctx.fillRect(boatX + 88 * scale, groundScreenY + 34 * scale, 10 * scale, 10 * scale); // curved stern
+    var paddle = Math.sin(now * 0.01) * 5 * scale;
+    for (var pr = 0; pr < 4; pr++) {
+      ctx.fillStyle = "#fef3c7";
+      ctx.fillRect(boatX + (14 + pr * 19) * scale, groundScreenY + 30 * scale, 7 * scale, 12 * scale);
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(boatX + (16 + pr * 19) * scale + paddle * 0.4, groundScreenY + 40 * scale, 3 * scale, 14 * scale);
+    }
 
     // Jumping Silver Fish & Ripple in the pond
     var jumpPhase = (now * 0.0016) % (Math.PI * 2);
@@ -1122,6 +1131,131 @@
       ctx.fillRect(bedX + 68 * scale, bedY + 8 * scale, 66 * scale, 16 * scale);
       ctx.fillStyle = "#a50044";
       ctx.fillRect(bedX + 84 * scale, bedY + 8 * scale, 16 * scale, 16 * scale);
+    }
+  }
+
+  /* Traditional Khmer Culture Landmarks: Festival Arch & Chapei Musician, Apsara Pavilion & Sky Lanterns */
+  function drawKhmerCulture(w, groundScreenY, cameraX, scale, nightMix, now) {
+    var worldLeft = cameraX - 360;
+    var worldRight = cameraX + w / scale + 360;
+
+    // 1. Kampong Kdei Village Khmer New Year Festival Arch + Checkered Krama Flag + Chapei Elder (x ~ 2700)
+    if (2700 >= worldLeft && 2700 <= worldRight) {
+      var fx = (2700 - cameraX) * scale;
+      // Twin golden temple poles with colorful Khmer festival bunting
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(fx, groundScreenY - 148 * scale, 8 * scale, 148 * scale);
+      ctx.fillRect(fx + 230 * scale, groundScreenY - 148 * scale, 8 * scale, 148 * scale);
+      var fCols = ["#ef4444", "#2563eb", "#facc15", "#ffffff"];
+      for (var fi = 0; fi < 10; fi++) {
+        ctx.fillStyle = fCols[fi % fCols.length];
+        var sag = Math.sin((fi / 9) * Math.PI) * 14 * scale;
+        ctx.fillRect(fx + (12 + fi * 22) * scale, groundScreenY - 142 * scale + sag, 14 * scale, 12 * scale);
+      }
+      // Red & white checkered Khmer Krama banner fluttering on left pole
+      var kWave = Math.sin(now * 0.008) * 3 * scale;
+      for (var kr = 0; kr < 4; kr++) {
+        for (var kc = 0; kc < 3; kc++) {
+          ctx.fillStyle = (kr + kc) % 2 === 0 ? "#dc2626" : "#f8fafc";
+          ctx.fillRect(fx + (8 + kc * 8) * scale + kWave * 0.3, groundScreenY - (124 - kr * 8) * scale, 8 * scale, 8 * scale);
+        }
+      }
+      // Seated Chapei Dang Veng Elder Musician plucking traditional Khmer lute
+      var mx = fx + 120 * scale;
+      var pluck = Math.sin(now * 0.014) * 2 * scale;
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(mx - 22 * scale, groundScreenY - 12 * scale, 48 * scale, 12 * scale); // wooden mat
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(mx - 8 * scale, groundScreenY - 34 * scale, 16 * scale, 22 * scale); // white shirt
+      ctx.fillStyle = "#f2be96";
+      ctx.fillRect(mx - 7 * scale, groundScreenY - 48 * scale, 14 * scale, 14 * scale);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(mx - 7 * scale, groundScreenY - 52 * scale, 14 * scale, 5 * scale); // elder silver hair
+      // Long-neck Chapei lute
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(mx - 12 * scale, groundScreenY - 26 * scale + pluck, 14 * scale, 12 * scale);
+      ctx.fillRect(mx + 2 * scale, groundScreenY - 24 * scale + pluck, 30 * scale, 4 * scale);
+      // Floating pentatonic notes
+      var noteY = groundScreenY - (56 + ((now * 0.025) % 28)) * scale;
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold " + Math.max(9, Math.round(10 * scale)) + 'px "Press Start 2P", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("♪", mx + 24 * scale, noteY);
+
+      ctx.fillStyle = "#0b0f26";
+      ctx.fillRect(fx + 35 * scale, groundScreenY - 174 * scale, 168 * scale, 18 * scale);
+      ctx.fillStyle = "#ffc23d";
+      ctx.font = "bold " + Math.max(7, Math.round(8 * scale)) + 'px "Press Start 2P", monospace';
+      ctx.fillText("KHMER FESTIVAL · CHAPEI", fx + 119 * scale, groundScreenY - 161 * scale);
+    }
+
+    // 2. Apsara Celestial Dance Pavilion in Siem Reap Heritage Zone (x = 6180)
+    if (6180 >= worldLeft && 6180 <= worldRight) {
+      var ax = (6180 - cameraX) * scale;
+      // Sandstone stage + twin red/gold columns
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(ax, groundScreenY - 20 * scale, 168 * scale, 20 * scale);
+      ctx.fillStyle = "#b91c1c";
+      ctx.fillRect(ax + 12 * scale, groundScreenY - 116 * scale, 10 * scale, 96 * scale);
+      ctx.fillRect(ax + 146 * scale, groundScreenY - 116 * scale, 10 * scale, 96 * scale);
+      // Curved Golden Khmer Multi-Tiered Roof
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(ax - 8 * scale, groundScreenY - 134 * scale, 184 * scale, 18 * scale);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillRect(ax + 18 * scale, groundScreenY - 152 * scale, 132 * scale, 18 * scale);
+      ctx.fillRect(ax + 54 * scale, groundScreenY - 168 * scale, 60 * scale, 16 * scale);
+      ctx.fillRect(ax + 80 * scale, groundScreenY - 186 * scale, 8 * scale, 18 * scale); // golden spire
+
+      // Animated Pixel Apsara Dancer swaying gracefully!
+      var dx = ax + 84 * scale;
+      var dy = groundScreenY - 20 * scale;
+      var sway = Math.sin(now * 0.004) * 5 * scale;
+      var handL = Math.sin(now * 0.006) * 7 * scale;
+      var handR = Math.cos(now * 0.006) * 7 * scale;
+      // Crimson & gold silk Sampot skirt
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(dx - 10 * scale + sway * 0.3, dy - 30 * scale, 20 * scale, 28 * scale);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillRect(dx - 8 * scale + sway * 0.3, dy - 10 * scale, 16 * scale, 5 * scale);
+      // Golden bodice
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(dx - 8 * scale + sway * 0.5, dy - 48 * scale, 16 * scale, 18 * scale);
+      // Graceful curved Apsara arms & mudra hands
+      ctx.fillStyle = "#f2be96";
+      ctx.fillRect(dx - 24 * scale + sway * 0.4, dy - 52 * scale + handL, 16 * scale, 5 * scale);
+      ctx.fillRect(dx + 8 * scale + sway * 0.4, dy - 52 * scale + handR, 16 * scale, 5 * scale);
+      // Face & Tiered Golden Mokot Crown
+      ctx.fillRect(dx - 7 * scale + sway * 0.6, dy - 62 * scale, 14 * scale, 14 * scale);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillRect(dx - 9 * scale + sway * 0.6, dy - 70 * scale, 18 * scale, 8 * scale);
+      ctx.fillRect(dx - 5 * scale + sway * 0.6, dy - 80 * scale, 10 * scale, 10 * scale);
+      ctx.fillRect(dx - 2 * scale + sway * 0.6, dy - 88 * scale, 4 * scale, 8 * scale);
+
+      ctx.fillStyle = "#0b0f26";
+      ctx.fillRect(ax + 16 * scale, groundScreenY - 208 * scale, 136 * scale, 18 * scale);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold " + Math.max(7, Math.round(8 * scale)) + 'px "Press Start 2P", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("APSARA PAVILION", ax + 84 * scale, groundScreenY - 195 * scale);
+    }
+
+    // 3. Floating Golden Khmer Sky Lanterns (Khom Loy) during Twilight & Starry Night
+    if (nightMix > 0.35) {
+      for (var li = 0; li < 6; li++) {
+        var lCyc = (now * 0.00018 + li * 0.17) % 1;
+        var lx = ((li * 210 + 90 + Math.sin(now * 0.001 + li) * 28) % Math.max(300, w - 60)) + 30;
+        var ly = groundScreenY - 90 - lCyc * Math.max(220, groundScreenY - 180);
+        var lAlpha = Math.min(1, nightMix) * Math.sin(lCyc * Math.PI);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, lAlpha * 0.9);
+        ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+        ctx.fillRect(lx - 10, ly - 10, 26, 30);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(lx - 4, ly - 4, 14, 18);
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(lx - 1, ly + 4, 8, 8);
+        ctx.restore();
+      }
     }
   }
 
@@ -1718,6 +1852,7 @@
     drawSky(w, groundScreenY, heroWorldX, zones, vibe, now);
     drawDistantSilhouettes(w, groundScreenY, cameraX, scale, nightMix);
     drawArchitectureAndMonuments(w, groundScreenY, cameraX, scale, nightMix, now);
+    drawKhmerCulture(w, groundScreenY, cameraX, scale, nightMix, now);
     drawNatureAndRoadside(w, groundScreenY, cameraX, scale, nightMix, now);
     drawCampusLandmarks(w, groundScreenY, cameraX, scale);
     drawRentalRoom(w, groundScreenY, cameraX, scale, now, stageMode === "sleeping");
