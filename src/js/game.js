@@ -416,7 +416,7 @@
 
     // 6. Zone 08: Connect + Quick Message Card beside the Phnom Penh Rental Room
     var finalHtml =
-      '<div class="w connect-stage interactive" style="left:15080px;top:148px;">' +
+      '<div class="w connect-stage interactive" style="left:15115px;top:248px;">' +
       '<section class="press-start">' +
       '<div class="ps-eyebrow">FINAL CHAPTER · PHNOM PENH RENTAL ROOM</div>' +
       '<div class="ps-title">CONNECT WITH<br/>SOY SEANGLY</div>' +
@@ -802,7 +802,7 @@
       var maxCam = getMaxCameraX(scale);
       var heroScreenX = Math.round(window.innerWidth * (window.innerWidth < 720 ? 0.16 : 0.2));
       var heroWorldX = cameraX + heroScreenX / scale;
-      var onScoopy = heroWorldX >= 4750 && heroWorldX < 11550;
+      var onScoopy = getStageMode(heroWorldX).indexOf("scoopy") === 0;
 
       if (e.key === " ") {
         e.preventDefault();

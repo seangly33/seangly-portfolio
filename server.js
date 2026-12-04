@@ -1,7 +1,12 @@
 /**
  * SEANGLY.EXE — Hardened Zero-Dependency Full-Stack Node.js Server
- * Security: CSP, Security Headers, IP Rate Limiting, Dotfile/Traversal Blocking,
- * Strict Input Sanitization, Payload Limits & Admin-Guarded Delete.
+ * Security & Reliability:
+ * - Safe URL/percent-decoding (returns 400 on malformed URIs, never crashes)
+ * - CSP & full HTTP security headers
+ * - IP rate limiting (5 POST/min) with automatic memory cleanup
+ * - Dotfile & path-traversal protection + stream error handling
+ * - Admin-token protection for viewing/deleting private messages
+ * - HEAD support & graceful SIGINT/SIGTERM shutdown
  */
 
 const http = require("http");
@@ -75,6 +80,11 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 }
 
+function isAdmin(req) {
+  if (!ADMIN_TOKEN) return false;
+  return String(req.headers["x-admin-token"] || "") === ADMIN_TOKEN;
+}
+
 function checkRateLimit(req) {
   const ip =
     (req.headers["x-forwarded-for"] || "").toString().split(",")[0].trim() ||
@@ -90,6 +100,17 @@ function checkRateLimit(req) {
   rateBuckets.set(ip, bucket);
   return true;
 }
+
+// Periodically prune stale IP buckets so memory stays flat over 24/7 uptime
+const cleanupTimer = setInterval(() => {
+  const now = Date.now();
+  for (const [ip, list] of rateBuckets.entries()) {
+    const fresh = list.filter((ts) => now - ts < RATE_WINDOW_MS);
+    if (fresh.length === 0) rateBuckets.delete(ip);
+    else rateBuckets.set(ip, fresh);
+  }
+}, RATE_WINDOW_MS * 5);
+if (cleanupTimer.unref) cleanupTimer.unref();
 
 function sendJson(res, status, payload, extraHeaders) {
   res.writeHead(status, {
@@ -128,7 +149,6 @@ function parseJsonBody(req, maxBytes) {
 function isForbiddenPath(relPath, fullPath) {
   if (!fullPath.startsWith(ROOT + path.sep) && fullPath !== ROOT) return true;
   const segments = relPath.split(/[\\/]/);
-  // Block hidden dotfiles (.git, .env, .vercel) and server/private directories
   if (segments.some((s) => s.startsWith("."))) return true;
   if (relPath.startsWith("data/") || relPath.startsWith("api/")) return true;
   if (relPath === "server.js" || relPath === "package.json" || relPath === "package-lock.json") return true;
@@ -136,6 +156,12 @@ function isForbiddenPath(relPath, fullPath) {
 }
 
 function serveStatic(req, res, pathname) {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405, { ...SECURITY_HEADERS, Allow: "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Method Not Allowed");
+    return;
+  }
+
   const relPath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const fullPath = path.resolve(ROOT, relPath);
 
@@ -155,17 +181,49 @@ function serveStatic(req, res, pathname) {
     res.writeHead(200, {
       ...SECURITY_HEADERS,
       "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
+      "Content-Length": stat.size,
       "Cache-Control": "no-cache"
     });
-    fs.createReadStream(fullPath).pipe(res);
+    if (req.method === "HEAD") {
+      res.end();
+      return;
+    }
+    const stream = fs.createReadStream(fullPath);
+    stream.on("error", () => {
+      if (!res.headersSent) {
+        res.writeHead(500, { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8" });
+      }
+      res.end("Internal Server Error");
+    });
+    stream.pipe(res);
   });
 }
 
 const server = http.createServer(async (req, res) => {
-  const urlObj = new URL(req.url || "/", `http://${HOST}:${PORT}`);
-  const pathname = decodeURIComponent(urlObj.pathname);
+  let pathname = "/";
+  try {
+    const urlObj = new URL(req.url || "/", `http://${HOST}:${PORT}`);
+    pathname = decodeURIComponent(urlObj.pathname);
+  } catch (_) {
+    return sendJson(res, 400, { ok: false, error: "Malformed request URI." });
+  }
 
-  if (pathname === "/api/health" && req.method === "GET") {
+  if (req.method === "OPTIONS" && pathname.startsWith("/api/")) {
+    res.writeHead(204, {
+      ...SECURITY_HEADERS,
+      Allow: "GET, HEAD, POST, DELETE, OPTIONS"
+    });
+    res.end();
+    return;
+  }
+
+  if (req.method === "OPTIONS" && pathname.startsWith("/api/")) {
+    res.writeHead(204, { ...SECURITY_HEADERS, Allow: "GET, HEAD, POST, DELETE, OPTIONS" });
+    res.end();
+    return;
+  }
+
+  if (pathname === "/api/health" && (req.method === "GET" || req.method === "HEAD")) {
     return sendJson(res, 200, {
       ok: true,
       service: "seangly-portfolio",
@@ -175,7 +233,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === "/api/messages" && req.method === "GET") {
-    return sendJson(res, 200, { ok: true, count: readMessages().length, messages: readMessages() });
+    const list = readMessages();
+    if (!isAdmin(req)) {
+      // Protect visitor emails & private messages unless authenticated with ADMIN_TOKEN
+      return sendJson(res, 200, { ok: true, count: list.length });
+    }
+    return sendJson(res, 200, { ok: true, count: list.length, messages: list });
   }
 
   if (pathname === "/api/messages" && req.method === "POST") {
@@ -195,7 +258,6 @@ const server = http.createServer(async (req, res) => {
 
     try {
       const data = await parseJsonBody(req, 8192);
-      // Silently ignore bot honeypot submissions
       if (data._honey && String(data._honey).trim().length > 0) {
         return sendJson(res, 200, { ok: true, ignored: true });
       }
@@ -221,8 +283,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname.startsWith("/api/messages/") && req.method === "DELETE") {
-    const provided = String(req.headers["x-admin-token"] || "");
-    if (!ADMIN_TOKEN || provided !== ADMIN_TOKEN) {
+    if (!isAdmin(req)) {
       return sendJson(res, 401, { ok: false, error: "Unauthorized. Set ADMIN_TOKEN to delete messages." });
     }
     const id = pathname.slice("/api/messages/".length).trim();
@@ -235,6 +296,14 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true, deletedId: id });
   }
 
+  if (pathname.startsWith("/api/")) {
+    const isKnownRoute = pathname === "/api/health" || pathname === "/api/messages" || pathname.startsWith("/api/messages/");
+    return sendJson(res, isKnownRoute ? 405 : 404, {
+      ok: false,
+      error: isKnownRoute ? "Method not allowed." : "API route not found."
+    });
+  }
+
   serveStatic(req, res, pathname);
 });
 
@@ -242,3 +311,10 @@ ensureDataFile();
 server.listen(PORT, HOST, () => {
   console.log(`SEANGLY.EXE hardened server running at http://${HOST}:${PORT}`);
 });
+
+function shutdown() {
+  clearInterval(cleanupTimer);
+  server.close(() => process.exit(0));
+}
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
