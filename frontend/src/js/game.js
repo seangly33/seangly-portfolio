@@ -485,41 +485,14 @@
         if (statusEl) statusEl.textContent = "SENDING...";
         if (submitBtn) submitBtn.disabled = true;
 
-        var isLocal =
-          window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
-        var endpoint = isLocal
-          ? "/api/messages"
-          : p.contactEndpoint || "https://formsubmit.co/ajax/" + p.email;
-        var bodyData = isLocal
-          ? payload
-          : {
-              name: payload.name,
-              email: payload.email,
-              message: payload.message,
-              _subject: "New Portfolio Message from " + payload.name,
-              _captcha: "false",
-              _template: "table"
-            };
+        var reqPromise = window.SeanglyAPI
+          ? window.SeanglyAPI.sendMessage(payload, p.contactEndpoint, p.email)
+          : Promise.reject(new Error("API unavailable"));
 
-        fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json"
-          },
-          body: JSON.stringify(bodyData)
-        })
-          .then(function (r) {
-            return r.json().catch(function () { return { ok: r.ok }; });
-          })
+        reqPromise
           .then(function (res) {
-            var ok = Boolean(res && (res.ok || res.success === "true" || res.success === true));
-            if (ok) {
-              if (statusEl) {
-                statusEl.textContent = isLocal
-                  ? "SENT! SAVED ON SERVER ✓"
-                  : "SENT TO SEANGLY'S GMAIL ✓";
-              }
+            if (res && res.ok) {
+              if (statusEl) statusEl.textContent = res.message;
               contactForm.reset();
               if (window.SeanglySFX) window.SeanglySFX.coin();
               showToast("MESSAGE SENT TO SEANGLY!");
@@ -745,18 +718,15 @@
       });
     });
 
-    // Live-fetch Khmer cultural proverb from server /api/culture (graceful fallback on static hosts)
-    if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") {
-      fetch("/api/culture/daily")
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-          var provEl = qs("#culture-proverb", body);
-          if (provEl && res && res.ok && res.proverb) {
-            var inst = res.instrument ? " · Instrument: " + res.instrument.name : "";
-            provEl.textContent = "“" + res.proverb + "”" + inst;
-          }
-        })
-        .catch(function () {});
+    // Live-fetch Khmer cultural proverb via Frontend API client
+    if (window.SeanglyAPI) {
+      window.SeanglyAPI.getDailyCulture().then(function (res) {
+        var provEl = qs("#culture-proverb", body);
+        if (provEl && res && res.ok && res.proverb) {
+          var inst = res.instrument ? " · Instrument: " + res.instrument.name : "";
+          provEl.textContent = "“" + res.proverb + "”" + inst;
+        }
+      });
     }
 
     modalOpen = true;

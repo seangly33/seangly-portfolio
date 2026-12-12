@@ -1,47 +1,53 @@
-# SEANGLY.EXE — Soy Seangly Interactive Portfolio
+# SEANGLY.EXE — Full-Stack Interactive Portfolio
 
-A 120fps delta-time 16-bit side-scrolling Cambodia portfolio with a built-in zero-dependency Node.js backend (`server.js`), responsive desktop/tablet/mobile touch controls, and a single easy-to-edit config file for VS Code.
+Production-structured full-stack portfolio built with clean separation between **`frontend/`**, **`backend/`**, and **`tests/`**.
 
-## Project Structure (Clean & VS Code Friendly)
+## Project Architecture
 
 ```text
-.
-├── index.html                  # Main entry page + HUD + Skills/Case Modals
-├── server.js                   # Node.js static server + /api/health & /api/messages API
-├── package.json                # npm start / npm run dev scripts
-├── vercel.json                 # Ready for 1-click Vercel static deployment
-├── config/
-│   └── portfolio.config.js     # <-- EDIT HERE IN VS CODE (profile, skills, chapters, NPCs, projects)
-├── src/
-│   ├── css/game.css            # Responsive styles (Desktop, Tablet, Mobile)
-│   └── js/
-│       ├── sfx.js              # 8-bit Web Audio sound effects
-│       ├── pixelWorld.js       # 120fps Canvas world (pond, rain, NPCs, right-lane Scoopy, rental room)
-│       └── game.js             # Delta-time game loop, touch controls & modal/API controller
-├── assets/                     # Portrait, favicon, and 5 school/university photos
-└── data/
-    └── messages.json           # Saved visitor messages from POST /api/messages
+portfolio/
+├── frontend/                       # Client-Side 120fps Web Application
+│   ├── index.html                  # Main entry page, HUD & modals
+│   ├── config/
+│   │   └── portfolio.config.js     # <-- EDIT HERE IN VS CODE (profile, skills, chapters, projects, NPCs)
+│   ├── assets/                     # Portrait, favicon, 5 campus photos
+│   └── src/
+│       ├── css/game.css            # Responsive styles (Desktop, Tablet, Mobile)
+│       └── js/
+│           ├── api.js              # Frontend API client (/api/* + FormSubmit fallback)
+│           ├── sfx.js              # Traditional Khmer Pinpeat & Chapei Web Audio synthesizer
+│           ├── pixelWorld.js       # 120fps 16-bit Canvas engine
+│           └── game.js             # Game loop, touch controls & UI controller
+│
+├── backend/                        # Modular Zero-Dependency Node.js Backend
+│   ├── server.js                   # HTTP server entry point & graceful shutdown
+│   ├── config/env.js               # Environment variables & path configuration
+│   ├── middleware/
+│   │   ├── security.js             # CSP, HTTP security headers, input sanitization & auth
+│   │   └── rateLimit.js            # Per-IP sliding-window rate limiter
+│   ├── routes/apiRouter.js         # REST API router (/api/health, /api/culture, /api/messages)
+│   ├── controllers/
+│   │   ├── healthController.js     # GET /api/health
+│   │   ├── cultureController.js    # GET /api/culture & /api/culture/daily
+│   │   └── messageController.js    # GET / POST / DELETE /api/messages
+│   ├── services/
+│   │   ├── messageStore.js         # JSON persistence layer
+│   │   └── staticService.js        # Hardened static file server for frontend/
+│   └── data/messages.json          # Local message storage (gitignored)
+│
+├── tests/server.test.js            # Automated full-stack & security integration tests
+├── api/                            # Optional Vercel serverless functions
+├── .env.example                    # Environment variable template
+├── index.html                      # GitHub Pages root redirect -> ./frontend/
+└── package.json                    # npm start | npm run dev | npm test
 ```
 
-## How to Edit in VS Code
-
-1. Open this folder in VS Code.
-2. Open `config/portfolio.config.js` to easily update:
-   - `profile`: name, phones, email, GitHub URL
-   - `skillShowcase`: skill bars and tags
-   - `projects`: add or edit shipped software builds
-   - `zones`: chapter titles & stories
-   - `npcs`, `lattePickups`, and `accidents`
-
-## Run Locally
+## Run & Test in VS Code
 
 ```bash
+# Run the full-stack server (serves frontend/ + /api/* on http://127.0.0.1:4173)
 npm start
-```
-Then open **http://127.0.0.1:4173** in any browser.
 
-## Deploy Online (Vercel)
-
-```bash
-npx vercel --prod
+# Run the automated backend & security test suite
+npm test
 ```

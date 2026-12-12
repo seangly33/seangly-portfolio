@@ -1,4 +1,5 @@
+.env
 .vercel/
 node_modules/
 .DS_Store
-data/messages.json
+backend/data/messages.json
